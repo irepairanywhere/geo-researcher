@@ -11,7 +11,7 @@ The goal is not a news digest. It's: what changed, how sure are we, and what sho
 
 ## Setup (first run only)
 
-Look for `geo-config.md` in the working folder. If it doesn't exist, ask the user these questions once, then save the answers there:
+Look for `geo-config.md` in the working folder. If it doesn't exist, ask the user these questions once, then save the answers there (template: `templates/geo-config.md` next to this file; starter prompts by industry are in the repo's `prompt-packs/` folder):
 
 1. **Brand and site(s)** to track (e.g. `acme.com`)
 2. **Niche and audience** (e.g. "B2B payroll software for restaurants", "personal injury lawyers in Texas")
@@ -30,7 +30,8 @@ On a scheduled or unattended run with no config, use sensible defaults, write th
 
 ## Before researching
 
-- Read `GEO Research Hub.md` in the output folder and the newest brief in `briefs/`. The last brief's date starts the search window. No hub yet: create it (format below) and use a 30-day window.
+- Read `GEO Research Hub.md` in the output folder and the newest brief in `briefs/`. The last brief's date starts the search window. No hub yet: create it from `templates/GEO Research Hub.md` next to this file and use a 30-day window.
+- If there's no hub yet, seed it from `EVIDENCE.md` (in the repo root at https://github.com/irepairanywhere/geo-researcher, if it isn't local) (the public, graded baseline as of its "last updated" date). Then research only what changed since that date.
 - Read the user's playbook if they gave one. Every finding gets compared against it.
 
 ## Where to look
@@ -38,9 +39,10 @@ On a scheduled or unattended run with no config, use sensible defaults, write th
 Search each engine on its own. One combined query returns shallow results. Run searches in parallel and prefer primary sources.
 
 **Official (the engines themselves)**
-- Google: Search Central blog, Search Status dashboard, Search Liaison posts, AI Overviews / AI Mode announcements
+- Google: Search Central blog, the "Optimizing for generative AI features" guide, Search Status dashboard, Search Liaison posts, AI Overviews / AI Mode announcements
 - OpenAI: ChatGPT release notes, ChatGPT search help pages, OAI-SearchBot / GPTBot docs
-- Perplexity blog and changelog, Microsoft Bing Webmaster blog (Copilot), Anthropic news (Claude web search), Google Gemini updates
+- OpenAI's crawler page (OAI-SearchBot, GPTBot, ChatGPT-User, OAI-AdsBot) and the "Businesses in ChatGPT" profile program
+- Perplexity blog and changelog, Microsoft Bing Webmaster blog (Copilot, AI Performance report), Anthropic's crawler article (ClaudeBot, Claude-SearchBot, Claude-User), Google Gemini updates
 
 **Data and studies**
 - Academic GEO papers (arXiv), plus large-sample studies from SEO data companies (Ahrefs, Semrush, SE Ranking, BrightEdge, Seer and similar)
@@ -55,12 +57,14 @@ Search each engine on its own. One combined query returns shallow results. Run s
 
 ## Live visibility check (every weekly scan)
 
-This is the only evidence that's about the user's own brand, so it outranks any blog post.
+This is the only evidence that's about the user's own brand, so it outranks any blog post. The `geo-visibility-tracker` skill in this pack does this step in full; use it if it's installed.
+
+Also read first-party numbers when the user has access: Google Search Console's Generative AI report (AI Overviews and AI Mode clicks, CTR, query groups) and Bing Webmaster Tools' AI Performance report (Copilot citations). The ChatGPT business profile dashboard shows ChatGPT mentions and clicks for claimed businesses.
 
 Run each buyer prompt from the config through the AI engines you can reach and record: was the brand cited or mentioned, which domains were cited instead, and the change since last week.
 
 How to run it, best option first:
-1. An AI-visibility or SERP API connected to the session (for example DataForSEO's AI optimization endpoints, or a similar tool)
+1. An AI-visibility or SERP API connected to the session (for example DataForSEO's AI optimization endpoints), or `scripts/visibility_check.py` from the `geo-visibility-tracker` skill
 2. A browser tool, asking the engines directly
 3. Web search for the prompt, noting which pages rank and get quoted in AI Overviews
 
@@ -86,7 +90,7 @@ For every finding that matters, answer "so what" for:
 2. **Off-site**: reviews, directories, PR, YouTube, Reddit, partnerships
 3. **Content and sales**: a talking point, a post idea
 
-If a finding contradicts the playbook, name the rule and propose new wording. Don't edit the playbook or any live site from this skill. The user approves changes.
+If a finding contradicts the playbook, name the rule and propose new wording. Don't edit the playbook or any live site from this skill. The user approves changes. For a page-by-page fix list, hand off to the `geo-page-audit` skill.
 
 Drop findings that lead to no action. Signal over coverage.
 

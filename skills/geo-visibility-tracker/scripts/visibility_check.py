@@ -8,8 +8,8 @@ Gemini, Perplexity). You need a DataForSEO account: set DATAFORSEO_LOGIN and
 DATAFORSEO_PASSWORD in your environment.
 
 Usage:
-  python scripts/visibility_check.py --config geo-config.md --out geo-research/visibility
-  python scripts/visibility_check.py --prompts "best crm for dentists" "crm for dental clinics" \
+  python skills/geo-visibility-tracker/scripts/visibility_check.py --config geo-config.md --out geo-research/visibility
+  python skills/geo-visibility-tracker/scripts/visibility_check.py --prompts "best crm for dentists" "crm for dental clinics" \
       --brand acme.com --brand "Acme CRM" --engines chat_gpt perplexity
 
 Each run writes visibility-YYYY-MM-DD.csv and .md and, if an earlier run
@@ -22,10 +22,14 @@ from collections import Counter
 from urllib.parse import urlparse
 
 API = "https://api.dataforseo.com/v3/ai_optimization/{engine}/llm_responses/live"
-DEFAULT_MODELS = {  # override with --model engine=model
-    "chat_gpt": "gpt-4o-mini",
-    "claude": "claude-sonnet-4-0",
-    "gemini": "gemini-2.5-flash",
+# Cheap, web-search-capable defaults (checked against DataForSEO's model lists, Dec 2026).
+# Models change often: list current ones with
+#   GET https://api.dataforseo.com/v3/ai_optimization/<engine>/llm_responses/models
+# and override with --model engine=model_name.
+DEFAULT_MODELS = {
+    "chat_gpt": "gpt-5.4-mini",
+    "claude": "claude-haiku-5-5",
+    "gemini": "gemini-3.8-flash",
     "perplexity": "sonar",
 }
 URL_RE = re.compile(r"https?://[^\s\)\]\"'<>]+")
