@@ -1,0 +1,133 @@
+# What actually works in AI search (December 2026)
+
+**Last updated: 2026-12-06.** Updated weekly by the `geo-researcher` skill in this repo.
+
+Every row has a date, a source link, and an honest grade. Where the publisher sells GEO tools or services, it's flagged, because they have a reason to find that GEO matters. Numbers are paraphrased from the sources; click through before you quote them.
+
+**Grades**
+
+| Grade | Meaning |
+|---|---|
+| **Official** | The engine said it or documented it |
+| **Data** | A study with a disclosed sample |
+| **Data\*** | Same, but the publisher sells AI visibility tools or GEO/SEO services |
+| **Practitioner** | An experienced practitioner's observation, no published sample |
+
+**Status:** ✅ Working · 👀 Watch · 📉 Fading · ❌ Myth
+
+---
+
+## TL;DR
+
+1. **For Google, GEO is still mostly SEO.** About three quarters of AI Overview citations come from pages ranking in the top 10.
+2. **Google says it ignores llms.txt, special AI schema and "chunking."** That's in its official guide, updated Dec 2, 2026.
+3. **For ChatGPT, page titles that match the buyer's sub-questions are the strongest signal** found so far, and readable URLs help.
+4. **Mentions beat links.** Branded web mentions and YouTube mentions correlate with AI visibility far more than backlinks do.
+5. **Engines don't agree.** Only a few percent of cited URLs overlap between ChatGPT, Perplexity and AI Overviews for the same prompt, so track each engine on its own.
+6. **ChatGPT cut Reddit citations sharply in August 2026.** Reddit still matters on Google and Grok.
+7. **Local: ChatGPT leans on Bing and Yelp, Google on its Business Profile.** In legal, firms in the Maps top 3 were named in AI answers 94% of the time.
+8. **Free first-party AI data now exists.** That covers Google Search Console's Generative AI report, Bing's AI Performance report and ChatGPT business profiles.
+9. **Generic "GEO rewrites" can backfire.** Diagnose why a specific page isn't cited and fix that gap.
+10. **Freshness matters.** Most cited pages were updated in the last year.
+
+---
+
+## 1. Get crawled and included
+
+| Tactic | Status | Evidence | Grade | Date | Source |
+|---|---|---|---|---|---|
+| Allow `OAI-SearchBot` in robots.txt and your CDN/firewall | ✅ | It's the bot that controls inclusion in ChatGPT search answers. `GPTBot` is training only. `ChatGPT-User` may ignore robots.txt. `OAI-AdsBot` only visits ad landing pages | Official | fetched 2026-12 | [OpenAI bots](https://developers.openai.com/api/docs/bots) |
+| Allow `Claude-SearchBot` and `Claude-User` | ✅ | Anthropic says blocking them can reduce visibility in Claude's search results. `ClaudeBot` is training only | Official | 2026-11-04 | [Anthropic](https://support.claude.com/en/articles/8896518) |
+| Allow `PerplexityBot` and `Perplexity-User`; check "block AI bots" CDN settings | ✅ | Needed to be crawled. Cloudflare reported Perplexity using undeclared crawlers when blocked, which Perplexity disputes | Data | 2025-08-04 | [Cloudflare](https://blog.cloudflare.com/perplexity-is-using-stealth-undeclared-crawlers-to-evade-website-no-crawl-directives/) |
+| Keep Search Console's Generative AI setting on "Included" | ✅ | A setting can remove a site from AI Overviews, AI Mode and Discover AI. `Google-Extended` only controls training, not AI Overview inclusion | Official | 2026-06-03 | [Google](https://support.google.com/webmasters/answer/16908024) |
+| Sitemaps with accurate `lastmod` | ✅ | Bing says sitemaps and real lastmod dates still matter for AI search | Official | 2025-07 | [Bing](https://blogs.bing.com/webmaster/July-2025/Keeping-Content-Discoverable-with-Sitemaps-in-AI-Powered-Search) |
+| IndexNow | ✅ | Recommended by Microsoft for freshness in Copilot and Bing AI | Official | 2026-02-10 | [Bing](https://blogs.bing.com/webmaster/February-2026/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview) |
+
+## 2. Rank, then get picked
+
+| Tactic | Status | Evidence | Grade | Date | Sample | Source |
+|---|---|---|---|---|---|---|
+| Rank in classic search | ✅ | About 76% of AI Overview citations rank in the top 10, 86% in the top 100 | Data\* (Ahrefs) | updated 2026-07 | 1.9M citations, 1M AIOs | [Ahrefs](https://ahrefs.com/blog/search-rankings-ai-citations/) |
+| Rank in classic search (ChatGPT) | ✅ | About 88% of ChatGPT citations come from search-index results. A page has to rank to enter the candidate pool | Data\* (Ahrefs) | 2026-04-15 | ~1.4M prompts | [Ahrefs](https://ahrefs.com/blog/why-chatgpt-cites-pages/) |
+| Titles that match the buyer's sub-questions | ✅ | Title match to ChatGPT's internal fan-out questions was the strongest relevance signal | Data\* (Ahrefs) | 2026-04-15 | ~1.4M prompts | [Ahrefs](https://ahrefs.com/blog/why-chatgpt-cites-pages/) |
+| Readable, natural-language URLs | ✅ | Descriptive slugs were cited more (about 90% vs 81%). Don't change old slugs without redirects | Data\* (Ahrefs) | 2026-04-15 | ~1.4M prompts | same |
+| Unique, non-commodity content | ✅ | Google's guide favors original value. Practitioners say the Nov 2026 core update rewarded original data | Official + Practitioner | 2026-12-02 | n/a | [Google guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) |
+| Keep pages fresh with a visible updated date | ✅ | 75% of cited pages had been updated in the past year, but only 42% were published that recently. Gemini is most freshness-hungry (78%), then ChatGPT (73%), then Perplexity (65%) | Data\* (Seer) | 2026-07-24 | 47,097 citations, 4 brands | [Seer](https://www.seerinteractive.com/insights/study-content-recencys-impact-on-ai-visibility-in-2026) |
+| Diagnose per page and fix the specific gap | ✅ | Targeted fixes lifted citations 15 to 40% while changing about 5% of content. Generic optimization hurt some long-tail pages | Data (academic) | 2026 | controlled benchmark | [AgentGEO, arXiv](https://arxiv.org/abs/2603.09296) |
+| Generic "GEO rewrite" tactics (add stats, quotes, fluency) | 👀 | Lifted visibility up to 40% on a benchmark (2024), but in a realistic retrieve-rerank-generate pipeline most tactics proved impractical and often hurt | Data (academic) | 2024 / 2026 | benchmarks | [Princeton GEO](https://arxiv.org/abs/2311.09735) · [SAGEO Arena](https://arxiv.org/abs/2602.12187) |
+| Clear headings, tables, FAQs, evidence-backed claims | ✅ | Microsoft's official guidance for Copilot and Bing AI visibility | Official | 2026-02 / 2026-06 | n/a | [Bing](https://blogs.bing.com/search/June-2026/New-AI-Visibility-Insights-in-Bing-Webmaster-Tools-Intents-Topics-Citation-Share-Compare) |
+| Current year in titles of "best X" pages | 👀 | Claude's query fan-outs often include the current year | Practitioner | undated | not published | [Search Engine Land](https://searchengineland.com/claude-visibility-brave-search-rankings-480053) |
+| Self-promotional "best X" lists ranking yourself #1 | 📉 | Sites with hundreds of these lost 29 to 49% of visibility in Google and AI Overviews | Practitioner | 2026-02-03 | case studies | [Lily Ray](https://lilyraynyc.substack.com/p/is-google-finally-cracking-down-on) |
+
+## 3. Off-site: mentions, video, communities
+
+| Tactic | Status | Evidence | Grade | Date | Sample | Source |
+|---|---|---|---|---|---|---|
+| Branded mentions on third-party sites | ✅ | Correlation with AI visibility about 0.66 to 0.71. Domain Rating about 0.27 to 0.33, and backlinks very weak. This is correlation, not proof of cause | Data\* (Ahrefs) | updated 2026-08-12 | 75K brands | [Ahrefs](https://ahrefs.com/blog/ai-brand-visibility-correlations/) |
+| YouTube mentions | ✅ | Strongest correlate in the same study (about 0.74). Note that ChatGPT rarely cites YouTube URLs directly | Data\* (Ahrefs) | 2026-08-12 | 75K brands | same |
+| Reddit, for ChatGPT | 📉 | ChatGPT Reddit citations fell about 81 to 86% around Aug 14, 2026. Smaller drops in AI Overviews (−11%) and AI Mode (−31%). The cause isn't confirmed | Data\* (two vendors, one without a published sample) | 2026-08-20 | provisional | [Axios](https://axios.com/2026/08/20/chatgpt-reddit-citations-geo-strategy) · [Inc.](https://www.inc.com/victoria-salves/chatgpt-suddenly-cut-reddit-citations-by-81-percent-new-report-found/91394126) |
+| Reddit, YouTube and Facebook, for Grok | ✅ | Reddit 16.3%, YouTube 15.1% and Facebook 13.9% of mentions. Small US audience | Data\* (Ahrefs) | 2026-06 | 1.9M US queries | [Ahrefs](https://ahrefs.com/blog/most-cited-domains-grok/) |
+| Public posts and Reels, for Facebook's AI search | 👀 | Facebook's AI answers draw from public posts, Groups, Reels and Marketplace (US) | Official (press-reported) | 2026-06-15 | n/a | [The Next Web](https://thenextweb.com/news/meta-facebook-ai-mode-search-public-posts-groups-reels) |
+| Earned press | 👀 | About 11% of citations in a small legal sample | Data\* | 2026-06-16 | 236 citations | [Taqtics](https://taqtics.com/studies/legal-citations/) |
+
+## 4. Local businesses
+
+| Tactic | Status | Evidence | Grade | Date | Sample | Source |
+|---|---|---|---|---|---|---|
+| Google Business Profile complete and active | ✅ | Google's guide tells local businesses to rely on GBP. GBP was 28.6% of local AI citations across ChatGPT, AI Mode and AIO | Official + Data\* (BrightLocal) | 2026-12 / 2026-09 | ~1.97M citations | [Google](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) · [BrightLocal](https://www.brightlocal.com/research/local-ai-visibility-study/) |
+| Bing Places and Yelp (for ChatGPT) | ✅ | ChatGPT barely uses GBP and leans on Yelp and Bing. Yelp was 9.5% of local citations overall | Data\* (BrightLocal) | 2026-09-16 | ~200K searches | [BrightLocal](https://www.brightlocal.com/research/local-ai-visibility-study/) |
+| Your own site | ✅ | Business websites were the largest cited source (42%) in local AI answers | Data\* (BrightLocal) | 2026-09-16 | ~1.97M citations | same |
+| Claim your ChatGPT business profile | 👀 | Claimable listing with a mentions and clicks dashboard (beta). OpenAI says it doesn't guarantee placement | Official (press-reported) | 2026-11-12 | n/a | [NRN](https://www.nrn.com/restaurant-technology/chatgpt-launches-google-like-profiles-for-businesses) |
+| AI Mode and AIO pick the same businesses | ❌ | They named the same businesses only 29% of the time | Data\* (BrightLocal) | 2026-09-16 | ~200K searches | same |
+
+## 5. Law firms (legal-specific data)
+
+| Finding | Evidence | Grade | Date | Sample | Source |
+|---|---|---|---|---|---|
+| Maps top 3 ≈ named in AI answers | Firms in the Maps top 3 were named 94% of the time. Firm websites were the most-cited source on every engine (about 46% on ChatGPT, up to about 78% on Gemini and AIO) | Data\* (legal marketing firm) | 2026-10-17 | ~17.4K answers, 111K citations, 100 cities, personal injury | [OptimizeMyFirm](https://optimizemyfirm.com/research/ai-study/) |
+| Directories that matter depend on the engine | Google AI: Super Lawyers (~25%), Justia (~20%), Avvo ~2%. ChatGPT: Avvo (~60%), Super Lawyers (~43%). Perplexity: Super Lawyers (~58%), Avvo (~44%). Claude cites directories least (~5%) | Data\* (agency) | 2026-10-05 | 1,280 answers, 10 practice areas | [WeDoWeb](https://www.wedoweb.com/blog/legal-directories-with-most-ai-search-visibility/) |
+| ChatGPT leans on Avvo and Expertise.com | Avvo was in 36% and Expertise.com in 32% of ChatGPT legal answers. Avvo was nearly absent in Google AI (1 to 2%) | Data\* | 2026-10-17 | ~17.4K answers | [OptimizeMyFirm](https://optimizemyfirm.com/research/ai-study/) |
+| AI Overviews are rare on "hire a lawyer" searches | AIO triggered on about 20% of transactional legal queries. AIOs show on ~95% of comparison queries but ~5% of transactional ones across industries | Practitioner (FindLaw, opaque method) + Data (Seer) | 2026-03-02 / 2026-04-24 | 300+ queries / 5.47M queries | [FindLaw](https://www.findlaw.com/lawyer-marketing/white-papers/website-visibility-in-google-ai-search-major-ai-tools-for-legal-services-queries/) · [Seer](https://seerinteractive.com/insights/aio-impact-on-google-ctr-2026-update) |
+| ChatGPT ads allow US legal services | Licensed legal services, including immigration, are allowed with licensure proof. No issue or enforcement messaging, and no ads in "urgent legal jeopardy" chats | Official | policy v1.5 2026-08, v1.7 2026-11 | n/a | [OpenAI ad policies](https://openai.com/policies/ad-policies/) |
+| Immigration law specifically | No published study isolates immigration queries yet | n/a | 2026-12 | n/a | Gap: open an issue if you have data |
+
+## 6. Measure it
+
+| Tool | What it gives you | Grade | Date | Source |
+|---|---|---|---|---|
+| Google Search Console, Generative AI report | Clicks, CTR, query groups and AI impression share (20% bands) for AI Overviews and AI Mode. No position. Gemini app not included | Official | 2026-12-01 | [Google](https://support.google.com/webmasters/answer/16984139) |
+| Bing Webmaster Tools, AI Performance | Citations, cited pages, grounding queries, intents, topics, citation share vs competitors, for Copilot and Bing AI | Official | 2026-02-10 / 2026-06-16 | [Bing](https://blogs.bing.com/search/June-2026/New-AI-Visibility-Insights-in-Bing-Webmaster-Tools-Intents-Topics-Citation-Share-Compare) |
+| ChatGPT business profile dashboard | ChatGPT mentions, website clicks, conversation types (beta, claimed businesses) | Official (press-reported) | 2026-11-12 | [NRN](https://www.nrn.com/restaurant-technology/chatgpt-launches-google-like-profiles-for-businesses) |
+| Your own prompt checks | Run buyer prompts per engine weekly (see `skills/geo-visibility-tracker`). Engines disagree: only about 2.4% of cited URLs appeared in ChatGPT, Perplexity and AIO for the same prompt | Data | 2026-05-12 | [Search Engine Journal / Kevin Indig](https://www.searchenginejournal.com/the-consensus-gap/574534/) |
+
+**Clicks context:** with an AI Overview present, organic CTR was 2.36% vs 3.82% without (Feb 2026). Brands cited inside the AIO got about twice the CTR of brands that weren't (Data\*, Seer, 5.47M queries, [source](https://seerinteractive.com/insights/aio-impact-on-google-ctr-2026-update)). Ahrefs measured position-1 CTR down about 58% on keywords with an AIO (Data\*, 300K keywords, [source](https://ahrefs.com/blog/ai-overviews-reduce-clicks-update/)). Measure leads and citations, not just sessions.
+
+## 7. Myths (don't spend time here)
+
+| Claim | Status | Why | Grade | Source |
+|---|---|---|---|---|
+| "Add llms.txt to get cited" | ❌ | Google says Search doesn't use it. No correlation with citations across ~300K domains. No other engine documents using it | Official + Data\* (SE Ranking) | [Google guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) · [SEJ](https://www.searchenginejournal.com/llms-txt-shows-no-clear-effect-on-ai-citations-based-on-300k-domains/561542/) |
+| "Add schema so AI cites you" | ❌ (as a GEO lever) | Google says AI features need no special schema. A difference-in-differences test of 1,885 pages found no significant citation lift. One academic simulation did see help from structured info. Keep schema for rich results | Official + Data\* (Ahrefs) + Data (academic) | [Google](https://developers.google.com/search/docs/appearance/ai-features) · [Ahrefs](https://ahrefs.com/blog/schema-ai-citations/) · [SAGEO](https://arxiv.org/abs/2602.12187) |
+| "Chunk content into 134 to 167 word blocks" | ❌ | Google says no chunking is needed and there's no ideal length. No primary study backs a word count | Official | [Google guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) |
+| "Make a page for every query variation or city" | ❌ (risky) | Google calls fan-out gaming ineffective and a spam policy violation. Practitioners say templated page farms lost in the Nov 2026 core update | Official + Practitioner | [Google guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) · [PPC Land](https://ppc.land/look-alike-pages-hit-hardest-in-googles-november-update-consultants-say/) |
+| "Blocking GPTBot / Google-Extended hides you from AI answers" | ❌ | Those control training. Search inclusion is `OAI-SearchBot` and Search Console's Generative AI setting | Official | [OpenAI](https://developers.openai.com/api/docs/bots) · [Google](https://support.google.com/webmasters/answer/16908024) |
+| "AI-written content gets penalized" | ❌ | Google says AI-written content is fine if it meets spam policies. Mass-produced pages can still be scaled content abuse | Official | [Google guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) |
+| "Optimize once for 'AI search'" | ❌ | Engines cite different sources. 35 to 40% of queries shared no cited domain across models | Data (5.5M API responses, vendor) | [Search Atlas](https://searchatlas.com/blog/comparative-analysis-of-llm-citation-behavior/) |
+
+## Per engine, at a glance
+
+| Engine | How it seems to pick sources | Latest change |
+|---|---|---|
+| **Google AI Overviews / AI Mode** | Mostly classic ranking. GBP for local. Gemini 3.5 Flash runs AI Mode | Official GEO guide (Dec 2), Search Console AI clicks and CTR (Dec 1), "Favorites" replaces Preferred Sources (Dec 1), navigation card for brand searches in AI Mode (Dec 4) |
+| **ChatGPT** | Pages that rank, titles matching sub-questions, readable URLs. Bing and Yelp for local. Avvo for legal | Business profiles (Nov 12), ads open to SMBs and US legal (Jun to Nov), Reddit citations cut (Aug) |
+| **Perplexity** | Leans on established directories (FindLaw, LawInfo, Martindale in legal) | Stopped taking new advertisers (late 2025) |
+| **Gemini** | Most freshness-sensitive of the big engines | n/a |
+| **Claude** | Appears to use Brave's index. ~8% citation overlap with ChatGPT. Cites directories least | Bot documentation (Nov 4) |
+| **Copilot / Bing** | Bing index. Microsoft recommends IndexNow, Bing Places, structured headings and FAQs | AI Performance report with citation share (Jun 16) |
+| **Grok** | Heavy on Reddit, YouTube, Facebook | n/a |
+
+---
+
+**How this is maintained:** the `geo-researcher` skill checks official engine sources first, then studies, then practitioners, and grades everything the same way. Moving a tactic between statuses requires Official or Data evidence. Spot something wrong or new? Open an issue with a dated, linkable source.
+
+Maintained by [Rocket Launch Media](https://rocketlaunchmedia.com). MIT licensed: copy it, cite it, improve it.
