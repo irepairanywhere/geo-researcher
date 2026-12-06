@@ -28,6 +28,22 @@ On a scheduled or unattended run with no config, use sensible defaults, write th
 2. **Deep dive**: one topic, e.g. "does llms.txt do anything", "how does AI Mode choose local results".
 3. **Quick check**: one question, answered directly, with anything new added to the hub.
 
+## Routing: the rest of the pack
+
+This skill is the hub. When the request is narrower, hand off to the matching skill in this repo (each one lives in `skills/<name>/SKILL.md`):
+
+| Need | Skill |
+|---|---|
+| One engine in depth | `geo-chatgpt`, `geo-google-ai`, `geo-gemini`, `geo-perplexity`, `geo-claude`, `geo-copilot` |
+| Local business | `geo-local` |
+| Law firm | `geo-law-firms` |
+| Audit one page or site | `geo-page-audit` |
+| Which existing pages to update, and how | `geo-content-refresh` |
+| Who gets cited instead, and where to get listed | `geo-competitor-gap` |
+| Are we named or cited, per engine, over time | `geo-visibility-tracker` |
+
+When a weekly brief turns up an action, name the skill that does it in the brief's Actions section.
+
 ## Before researching
 
 - Read `GEO Research Hub.md` in the output folder and the newest brief in `briefs/`. The last brief's date starts the search window. No hub yet: create it from `templates/GEO Research Hub.md` next to this file and use a 30-day window.

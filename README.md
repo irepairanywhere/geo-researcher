@@ -29,13 +29,42 @@ Full table with sources, sample sizes and publisher conflicts: **[EVIDENCE.md](E
 
 ## The skills
 
+13 skills that work alone or together. Install the whole pack once and your agent picks the right one.
+
+**Research hub**
+
 | Skill | Use it for | Example ask |
 |---|---|---|
-| [`geo-researcher`](skills/geo-researcher/SKILL.md) | A weekly brief: what changed, how sure we are, what to do | "Run my GEO brief" · "Is llms.txt still a thing?" |
-| [`geo-page-audit`](skills/geo-page-audit/SKILL.md) | A prioritized fix list for a page or site, evidence-graded, with a skip list of myths | "Audit example.com/pricing for AI search" |
-| [`geo-visibility-tracker`](skills/geo-visibility-tracker/SKILL.md) | Whether ChatGPT, Perplexity, Gemini, Claude and AI Overviews name you, and who wins instead | "Does ChatGPT recommend us for 'best payroll app for restaurants'?" |
+| [`geo-researcher`](skills/geo-researcher/SKILL.md) | A weekly brief: what changed, how sure we are, what to do. Routes to the skills below | "Run my GEO brief" · "Is llms.txt still a thing?" |
 
-They work on their own and work better together: the tracker shows where you're missing, the audit says what to fix, and the researcher keeps the checks current.
+**Engines**
+
+| Skill | Use it for | Example ask |
+|---|---|---|
+| [`geo-chatgpt`](skills/geo-chatgpt/SKILL.md) | ChatGPT search: how it picks sources, OpenAI's bots, business profiles, ads rules, fair testing | "Why doesn't ChatGPT recommend us?" |
+| [`geo-google-ai`](skills/geo-google-ai/SKILL.md) | AI Overviews and AI Mode, by Google's own guide and Search Console's AI report | "Why aren't we in the AI Overview?" |
+| [`geo-gemini`](skills/geo-gemini/SKILL.md) | The Gemini app: grounding, freshness bias, stale facts | "Gemini quotes our old prices" |
+| [`geo-perplexity`](skills/geo-perplexity/SKILL.md) | Perplexity: bots and WAF setup, the third-party sources it trusts | "Who does Perplexity cite for us?" |
+| [`geo-claude`](skills/geo-claude/SKILL.md) | Claude web search: Anthropic's bots, Brave index | "Does Claude know we exist?" |
+| [`geo-copilot`](skills/geo-copilot/SKILL.md) | Copilot and Bing AI: AI Performance report, IndexNow, Bing Places | "Set up Bing's AI citation report" |
+
+**Verticals**
+
+| Skill | Use it for | Example ask |
+|---|---|---|
+| [`geo-local`](skills/geo-local/SKILL.md) | Local businesses: GBP for Google, Bing Places and Yelp for ChatGPT, reviews, NAP | "AI keeps recommending the shop down the street" |
+| [`geo-law-firms`](skills/geo-law-firms/SKILL.md) | Law firms: which legal directories each engine trusts, bar-rule caution, first immigration-law AI data | "Which directories matter for ChatGPT?" |
+
+**Tools**
+
+| Skill | Use it for | Example ask |
+|---|---|---|
+| [`geo-page-audit`](skills/geo-page-audit/SKILL.md) | A prioritized, evidence-graded fix list for a page or site, with a skip list of myths | "Audit example.com/pricing for AI search" |
+| [`geo-content-refresh`](skills/geo-content-refresh/SKILL.md) | Which existing pages to update, the one gap each has, and surgical fixes | "Which posts should we refresh for AI?" |
+| [`geo-competitor-gap`](skills/geo-competitor-gap/SKILL.md) | Who AI cites instead of you, by source type and engine, and where to get listed | "Why does ChatGPT name our competitor?" |
+| [`geo-visibility-tracker`](skills/geo-visibility-tracker/SKILL.md) | Whether each engine names or cites you, week over week | "Does ChatGPT recommend us for 'best payroll app'?" |
+
+They work better together: the tracker shows where you're missing, the competitor gap shows who wins and why, the audit and refresh skills fix your pages, and the researcher keeps the evidence current.
 
 ## Install
 
@@ -44,6 +73,8 @@ They work on their own and work better together: the tracker shows where you're 
 ```bash
 npx skills add irepairanywhere/geo-researcher
 ```
+
+That installs the whole pack. To pick one skill: `npx skills add irepairanywhere/geo-researcher --skill geo-chatgpt`
 
 **Claude.ai and the Claude apps:** download a skill's `.zip` from [Releases](https://github.com/irepairanywhere/geo-researcher/releases) and upload it under Settings > Capabilities > Skills (if your plan and organization allow custom skills).
 

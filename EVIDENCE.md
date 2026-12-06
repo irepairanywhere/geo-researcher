@@ -89,7 +89,7 @@ Every row has a date, a source link, and an honest grade. Where the publisher se
 | ChatGPT leans on Avvo and Expertise.com | Avvo was in 36% and Expertise.com in 32% of ChatGPT legal answers. Avvo was nearly absent in Google AI (1 to 2%) | Data\* | 2026-10-17 | ~17.4K answers | [OptimizeMyFirm](https://optimizemyfirm.com/research/ai-study/) |
 | AI Overviews are rare on "hire a lawyer" searches | AIO triggered on about 20% of transactional legal queries. AIOs show on ~95% of comparison queries but ~5% of transactional ones across industries | Practitioner (FindLaw, opaque method) + Data (Seer) | 2026-03-02 / 2026-04-24 | 300+ queries / 5.47M queries | [FindLaw](https://www.findlaw.com/lawyer-marketing/white-papers/website-visibility-in-google-ai-search-major-ai-tools-for-legal-services-queries/) · [Seer](https://seerinteractive.com/insights/aio-impact-on-google-ctr-2026-update) |
 | ChatGPT ads allow US legal services | Licensed legal services, including immigration, are allowed with licensure proof. No issue or enforcement messaging, and no ads in "urgent legal jeopardy" chats | Official | policy v1.5 2026-08, v1.7 2026-11 | n/a | [OpenAI ad policies](https://openai.com/policies/ad-policies/) |
-| Immigration law specifically | No published study isolates immigration queries yet | n/a | 2026-12 | n/a | Gap: open an issue if you have data |
+| Immigration law: first data | For "best immigration lawyer in {city}", 74% of Perplexity citations were directories or rankings (Best Lawyers, Justia, Avvo, Super Lawyers led). For specific needs (affordable, deportation defense, Spanish-speaking), 64% were firm websites. ChatGPT and Perplexity named 1 firm in common across 5 same-city comparisons. Google's AI Overview showed Business Profile cards. Awards were the top reason AI gave. ChatGPT sent deportation-defense askers to nonprofits | Data (Rocket Launch Media, single run, 25 answers, 225 citations, small ChatGPT and Gemini samples) | 2026-12-06 | 10 cities, 4 prompts | [study summary](skills/geo-law-firms/references/immigration-study-2026-12.md) |
 
 ## 6. Measure it
 
@@ -120,11 +120,29 @@ Every row has a date, a source link, and an honest grade. Where the publisher se
 |---|---|---|
 | **Google AI Overviews / AI Mode** | Mostly classic ranking. GBP for local. Gemini 3.5 Flash runs AI Mode | Official GEO guide (Dec 2), Search Console AI clicks and CTR (Dec 1), "Favorites" replaces Preferred Sources (Dec 1), navigation card for brand searches in AI Mode (Dec 4) |
 | **ChatGPT** | Pages that rank, titles matching sub-questions, readable URLs. Bing and Yelp for local. Avvo for legal | Business profiles (Nov 12), ads open to SMBs and US legal (Jun to Nov), Reddit citations cut (Aug) |
-| **Perplexity** | Leans on established directories (FindLaw, LawInfo, Martindale in legal) | Stopped taking new advertisers (late 2025) |
-| **Gemini** | Most freshness-sensitive of the big engines | n/a |
+| **Perplexity** | Leans on established directories and third-party lists (Super Lawyers, Avvo, FindLaw, LawInfo, Martindale in legal). `PerplexityBot` for search inclusion; `Perplexity-User` ignores robots.txt for user fetches ([docs](https://docs.perplexity.ai/docs/resources/perplexity-crawlers.md)) | Stopped taking new advertisers (late 2025) |
+| **Gemini** | Grounds on Google Search. Most freshness-sensitive (78% of citations updated within a year). Across all topics Reddit (29.9%), Wikipedia and YouTube lead; for local services, business websites lead | Share of responses with any citation fell from 99% to 76% (Feb to Mar 2026, [Seer](https://www.seerinteractive.com/insights/gemini-citations-decreased-23pp-why-that-matters), Data*) |
 | **Claude** | Appears to use Brave's index. ~8% citation overlap with ChatGPT. Cites directories least | Bot documentation (Nov 4) |
 | **Copilot / Bing** | Bing index. Microsoft recommends IndexNow, Bing Places, structured headings and FAQs | AI Performance report with citation share (Jun 16) |
 | **Grok** | Heavy on Reddit, YouTube, Facebook | n/a |
+
+---
+
+## Go deeper
+
+| Topic | Skill |
+|---|---|
+| ChatGPT | [`geo-chatgpt`](skills/geo-chatgpt/SKILL.md) |
+| Google AI Overviews and AI Mode | [`geo-google-ai`](skills/geo-google-ai/SKILL.md) |
+| Gemini app | [`geo-gemini`](skills/geo-gemini/SKILL.md) |
+| Perplexity | [`geo-perplexity`](skills/geo-perplexity/SKILL.md) |
+| Claude | [`geo-claude`](skills/geo-claude/SKILL.md) |
+| Copilot and Bing | [`geo-copilot`](skills/geo-copilot/SKILL.md) |
+| Local businesses | [`geo-local`](skills/geo-local/SKILL.md) |
+| Law firms | [`geo-law-firms`](skills/geo-law-firms/SKILL.md) |
+| Fix a page | [`geo-page-audit`](skills/geo-page-audit/SKILL.md) · [`geo-content-refresh`](skills/geo-content-refresh/SKILL.md) |
+| Who wins instead of you | [`geo-competitor-gap`](skills/geo-competitor-gap/SKILL.md) |
+| Track it weekly | [`geo-visibility-tracker`](skills/geo-visibility-tracker/SKILL.md) |
 
 ---
 
