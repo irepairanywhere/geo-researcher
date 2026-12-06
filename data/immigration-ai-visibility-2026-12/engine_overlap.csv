@@ -1,0 +1,7 @@
+city,prompt,chatgpt_firms_named,perplexity_firms_named,gemini_firms_named,google_aio_firms_named,shared_chatgpt_perplexity,shared_perplexity_gemini,shared_gemini_aio,notes
+Houston TX,best immigration lawyer,5,6,7,8 (AIO for 'immigration lawyer houston'),0,3 (Naimeh Salem; Mana Yegani; Foster),2 (Modi; Naimeh Salem),Naimeh Salem named by Perplexity + Gemini + AIO; ChatGPT named none of them
+Los Angeles CA,best immigration lawyer,8,12,,,1 (Fragomen),,,
+Miami FL,best immigration lawyer,2,5,,,0,,,
+New York NY,best immigration lawyer,5,7,,,0,,,
+Columbus OH,best immigration lawyer,,5,6,,,1 (Shihab),,
+Houston TX,deportation defense,0 private firms (3 nonprofits),5,,,0,,,ChatGPT sent user to nonprofits + AILA referral
