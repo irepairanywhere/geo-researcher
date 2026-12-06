@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "geo-researcher": {
+      "type": "streamable-http",
+      "url": "https://rocketlaunchmedia.com/geo-mcp/"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+Options -Indexes
+<Files "build.sh">
+  Require all denied
+</Files>
