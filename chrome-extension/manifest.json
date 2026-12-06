@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "GEO Researcher: AI Search Audit",
+  "short_name": "GEO Researcher",
+  "version": "1.0.0",
+  "description": "One click: is this page ready to be cited by ChatGPT, Google AI Overviews, Perplexity and Claude? Plus which AI bots the site blocks.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Audit this page for AI search",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "homepage_url": "https://github.com/irepairanywhere/geo-researcher"
+}

@@ -127,3 +127,11 @@ Built and maintained by [Rocket Launch Media](https://rocketlaunchmedia.com), a 
 ## License
 
 [MIT](LICENSE)
+
+## Also available
+
+| Tool | Where |
+|---|---|
+| **MCP server** (4 read-only tools for ChatGPT, Claude and any MCP client) | `https://rocketlaunchmedia.com/geo-mcp/` · source in [`mcp-server/`](mcp-server/) |
+| **Chrome extension**: one-click AI search audit, AI bot check, capture AI answer sources | [`chrome-extension/`](chrome-extension/) |
+| **WordPress plugin**: AI bot visit log, AI crawler controls, editor readiness check, IndexNow | [`wordpress-plugin/`](wordpress-plugin/) |

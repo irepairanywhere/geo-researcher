@@ -1,0 +1,31 @@
+:root { --bg:#0f1424; --panel:#171e33; --line:#263052; --text:#e8ecf7; --muted:#9aa5c4; --pass:#3ecf8e; --warn:#f5b84a; --fail:#ff6b6b; --accent:#7c5cff; }
+* { box-sizing: border-box; }
+body { margin:0; width:380px; max-height:580px; font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+header { display:flex; gap:10px; align-items:center; padding:12px 14px 8px; }
+h1 { font-size:15px; margin:0; }
+h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:14px 0 6px; }
+.muted { color:var(--muted); margin:2px 0; }
+.small { font-size:11px; }
+nav { display:flex; gap:4px; padding:0 10px; border-bottom:1px solid var(--line); }
+nav button { flex:1; background:none; border:0; border-bottom:2px solid transparent; color:var(--muted); padding:8px 4px; cursor:pointer; font:inherit; }
+nav button[aria-selected="true"] { color:var(--text); border-bottom-color:var(--accent); }
+section { padding:12px 14px; overflow:auto; max-height:420px; }
+.score { font-size:40px; font-weight:700; line-height:1; }
+.score small { font-size:14px; color:var(--muted); font-weight:400; }
+ol { padding-left:18px; margin:0; }
+ol li { margin:0 0 8px; }
+ol li b { display:block; }
+.checks { list-style:none; padding:0; margin:6px 0 0; }
+.checks li { display:flex; gap:8px; padding:5px 0; border-bottom:1px solid var(--line); }
+.checks li:last-child { border-bottom:0; }
+.dot { flex:none; width:8px; height:8px; border-radius:50%; margin-top:5px; background:var(--muted); }
+.dot.pass { background:var(--pass); } .dot.warn { background:var(--warn); } .dot.fail { background:var(--fail); }
+.verdict { padding:8px 10px; border-radius:8px; background:var(--panel); margin:0 0 8px; }
+.sources { list-style:none; padding:0; margin:8px 0; }
+.sources li { padding:5px 0; border-bottom:1px solid var(--line); word-break:break-all; }
+.sources .dom { font-weight:600; }
+button { font:inherit; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:6px 10px; cursor:pointer; }
+button.primary { background:var(--accent); border-color:var(--accent); width:100%; padding:9px; font-weight:600; }
+#source-actions { display:flex; gap:6px; }
+footer { padding:8px 14px 12px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); }
+a { color:#b6a6ff; }

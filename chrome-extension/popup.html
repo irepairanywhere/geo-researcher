@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>GEO Researcher</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="" width="28" height="28">
+    <div>
+      <h1>GEO Researcher</h1>
+      <p id="host" class="muted">Loading…</p>
+    </div>
+  </header>
+
+  <nav role="tablist">
+    <button role="tab" data-tab="audit" aria-selected="true">Page audit</button>
+    <button role="tab" data-tab="bots" aria-selected="false">AI bots</button>
+    <button role="tab" data-tab="sources" aria-selected="false">AI answer sources</button>
+  </nav>
+
+  <section id="tab-audit" role="tabpanel">
+    <div id="score-wrap" hidden>
+      <div class="score"><span id="score">0</span><small>/100</small></div>
+      <p id="score-label" class="muted"></p>
+    </div>
+    <h2 id="fix-title" hidden>Fix first</h2>
+    <ol id="fixes"></ol>
+    <details id="all-wrap" hidden>
+      <summary>All checks</summary>
+      <ul id="checks" class="checks"></ul>
+    </details>
+    <p id="audit-status" class="muted"></p>
+  </section>
+
+  <section id="tab-bots" role="tabpanel" hidden>
+    <p id="bots-verdict" class="verdict"></p>
+    <ul id="bots" class="checks"></ul>
+    <p class="muted small">Reads this site's robots.txt. A firewall or CDN (for example Cloudflare bot blocking) can still block bots that robots.txt allows.</p>
+  </section>
+
+  <section id="tab-sources" role="tabpanel" hidden>
+    <p class="muted">Open an answer in ChatGPT, Perplexity, Google (AI Overview or AI Mode), Gemini, Copilot or Claude, then capture the sites it cited.</p>
+    <button id="capture" class="primary">Capture sources from this answer</button>
+    <p id="capture-status" class="muted"></p>
+    <ul id="sources" class="sources"></ul>
+    <div id="source-actions" hidden>
+      <button id="copy-csv">Copy as CSV</button>
+      <button id="clear-history">Clear saved captures</button>
+    </div>
+    <p id="history" class="muted small"></p>
+  </section>
+
+  <footer>
+    <a href="https://github.com/irepairanywhere/geo-researcher" target="_blank" rel="noopener">Free GEO skills</a>
+    ·
+    <a href="https://rocketlaunchmedia.com/?utm_source=geo-extension&utm_medium=extension&utm_campaign=geo-researcher" target="_blank" rel="noopener">Get a full AI visibility audit</a>
+  </footer>
+  <script src="audit.js"></script>
+  <script src="robots.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

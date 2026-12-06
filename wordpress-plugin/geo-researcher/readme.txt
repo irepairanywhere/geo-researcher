@@ -1,0 +1,57 @@
+=== GEO Researcher: AI Search Visibility ===
+Contributors: rocketlaunchmedia
+Tags: ai search, chatgpt, ai overviews, robots.txt, indexnow
+Requires at least: 6.0
+Tested up to: 6.9
+Requires PHP: 7.4
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+See which AI bots read your site, choose which may crawl it, and check every post for AI search readiness.
+
+== Description ==
+
+AI search engines (ChatGPT search, Google AI Overviews and AI Mode, Perplexity, Gemini, Claude, Copilot) now answer questions your customers used to Google. This plugin shows you where you stand, without sending your data anywhere.
+
+**AI bot visit log**
+Counts visits from OAI-SearchBot, ChatGPT-User, GPTBot, Claude-SearchBot, ClaudeBot, PerplexityBot, Google-Extended, Bingbot and more, per day and per page. No IP addresses. Kept 120 days. See which pages AI engines actually read.
+
+**AI crawler controls**
+Block or allow each AI crawler in your robots.txt with checkboxes. The plugin tells you which bots are training-only (safe to block) and which ones you need for AI search visibility (blocking them removes you from that engine's answers).
+
+**Editor readiness check**
+A sidebar box on every post and page scores the saved content on what evidence says matters for being cited: an answer-first opening, question-style headings, lists or tables, real numbers, depth, freshness, and whether search engines are allowed at all.
+
+**IndexNow on publish (optional)**
+Pings IndexNow when you publish or update, so Bing, Copilot and the engines that share its index pick up changes fast. Off by default in case your SEO plugin already does it.
+
+**What it does not do:** no llms.txt generator (no major AI search engine has confirmed using it), no fake "AI schema", no tracking, no external calls except the optional IndexNow ping.
+
+Open-source playbooks for each AI engine: https://github.com/irepairanywhere/geo-researcher
+
+== Installation ==
+
+1. Upload the `geo-researcher` folder to `/wp-content/plugins/`, or install the zip from Plugins > Add New > Upload.
+2. Activate the plugin.
+3. Go to Tools > AI Search Visibility.
+
+== Frequently Asked Questions ==
+
+= Will blocking GPTBot hurt my ChatGPT visibility? =
+No. GPTBot is for training. ChatGPT search uses OAI-SearchBot and ChatGPT-User. The settings page marks which bots matter for visibility.
+
+= Why are no visits showing? =
+Full-page caches can serve bots before WordPress runs. Visits are counted when the request reaches WordPress. Bots that ignore your site will not appear either.
+
+= My site has a physical robots.txt file. =
+WordPress cannot change a physical file. The plugin warns you; edit the file yourself or remove it so WordPress serves robots.txt.
+
+== Privacy ==
+
+The plugin stores daily visit counts by bot name and page path in your own database. It stores no IP addresses or personal data and makes no outside requests unless you turn on IndexNow, which sends the published URL to api.indexnow.org.
+
+== Changelog ==
+
+= 1.0.0 =
+* First release: AI bot visit log, AI crawler controls, editor readiness check, IndexNow.
