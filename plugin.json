@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "geo-researcher",
+  "name": "geo-researcher-mcp",
   "version": "1.2.0",
   "description": "13 evidence-graded skills for AI search visibility (GEO/AEO): how ChatGPT, Google AI Overviews, Gemini, Perplexity, Claude and Copilot pick sources, whether your brand gets cited, and what to do each week.",
   "author": {
@@ -39,41 +39,31 @@
             {
               "description": "Check which AI crawlers a site allows",
               "prompt": "Can ChatGPT and Perplexity crawl example.com?",
-              "tools_triggered": [
-                "check_ai_crawlers"
-              ],
+              "tools_triggered": "check_ai_crawlers",
               "expected_behavior": "Reports allowed or blocked per AI bot with the deciding robots.txt rule and a visibility verdict."
             },
             {
               "description": "Audit a page for AI search readiness",
               "prompt": "Audit https://www.wikipedia.org/ for AI search readiness and tell me what to fix first.",
-              "tools_triggered": [
-                "audit_page"
-              ],
+              "tools_triggered": "audit_page",
               "expected_behavior": "Returns a 0-100 score, a prioritized fix list and all checks."
             },
             {
               "description": "Engine playbook",
               "prompt": "How does Perplexity choose which sources to cite?",
-              "tools_triggered": [
-                "get_engine_playbook"
-              ],
+              "tools_triggered": "get_engine_playbook",
               "expected_behavior": "Summarizes the Perplexity playbook with evidence grades and dated sources."
             },
             {
               "description": "Myth check",
               "prompt": "Does adding llms.txt help my site get cited by AI?",
-              "tools_triggered": [
-                "get_evidence"
-              ],
+              "tools_triggered": "get_evidence",
               "expected_behavior": "Returns the evidence entry for llms.txt with its grade and sources."
             },
             {
               "description": "Law firm visibility plan",
               "prompt": "I run an immigration law firm. Which directories matter for showing up in ChatGPT and Google AI?",
-              "tools_triggered": [
-                "get_engine_playbook"
-              ],
+              "tools_triggered": "get_engine_playbook",
               "expected_behavior": "Uses the law-firms playbook to list directories per engine with evidence."
             }
           ],
@@ -92,6 +82,9 @@
             }
           ]
         }
+      },
+      "auth": {
+        "type": "none"
       }
     }
   }

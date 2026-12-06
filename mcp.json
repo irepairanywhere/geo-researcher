@@ -1,8 +1,16 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
     "geo-researcher": {
       "type": "streamable-http",
-      "url": "https://rocketlaunchmedia.com/geo-mcp/"
+      "url": "https://rocketlaunchmedia.com/geo-mcp/",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
     }
   }
 }
