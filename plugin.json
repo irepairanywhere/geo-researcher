@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "geo-researcher",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "13 evidence-graded skills for AI search visibility (GEO/AEO): how ChatGPT, Google AI Overviews, Gemini, Perplexity, Claude and Copilot pick sources, whether your brand gets cited, and what to do each week.",
   "author": {
     "name": "Rocket Launch Media",
@@ -17,7 +17,9 @@
         "longDescription": "Keeps you current on what actually gets a brand cited by ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Claude and Copilot. Every finding is graded by evidence (official, data, practitioner, rumor). Includes a weekly research brief, one skill per AI engine, local business and law firm skills, a page audit, a citation tracker, a content refresh planner and a competitor gap finder.",
         "developerName": "Rocket Launch Media",
         "category": "Productivity",
-        "capabilities": ["Read"],
+        "capabilities": [
+          "Read"
+        ],
         "websiteURL": "https://github.com/irepairanywhere/geo-researcher",
         "defaultPrompt": [
           "Use GEO Researcher to tell me what changed in AI search this week.",
@@ -26,7 +28,10 @@
         ],
         "brandColor": "#7C5CFF",
         "composerIcon": "./assets/plugin/icon.png",
-        "logo": "./assets/plugin/logo.png"
+        "logo": "./assets/plugin/logo.png",
+        "supportURL": "https://github.com/irepairanywhere/geo-researcher/issues",
+        "privacyPolicyURL": "https://rocketlaunchmedia.com/privacy-policy/",
+        "termsOfServiceURL": "https://rocketlaunchmedia.com/terms/"
       }
     }
   }
