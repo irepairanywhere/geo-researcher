@@ -1,0 +1,69 @@
+# Weekly AI visibility check (optional).
+#
+# To enable in your fork or copy of this repo:
+#   1. Copy skills/geo-researcher/templates/geo-config.md to the repo root as geo-config.md and fill it in.
+#   2. Settings > Secrets and variables > Actions: add DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD.
+#   3. Settings > Actions > General > Workflow permissions: allow "Read and write".
+# Without the secrets or geo-config.md the job skips with a message and changes nothing.
+# Each run costs a few cents per prompt per engine on DataForSEO.
+
+name: Weekly AI visibility check
+
+on:
+  schedule:
+    - cron: "17 14 * * 1"   # Mondays 14:17 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  visibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check setup
+        id: setup
+        env:
+          DATAFORSEO_LOGIN: ${{ secrets.DATAFORSEO_LOGIN }}
+          DATAFORSEO_PASSWORD: ${{ secrets.DATAFORSEO_PASSWORD }}
+        run: |
+          if [ -z "$DATAFORSEO_LOGIN" ] || [ -z "$DATAFORSEO_PASSWORD" ]; then
+            echo "DataForSEO secrets not set. Skipping. See the comments at the top of this workflow."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          elif [ ! -f geo-config.md ]; then
+            echo "No geo-config.md at the repo root. Skipping."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.setup.outputs.run == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Run visibility check
+        if: steps.setup.outputs.run == 'true'
+        env:
+          DATAFORSEO_LOGIN: ${{ secrets.DATAFORSEO_LOGIN }}
+          DATAFORSEO_PASSWORD: ${{ secrets.DATAFORSEO_PASSWORD }}
+        run: |
+          python skills/geo-visibility-tracker/scripts/visibility_check.py \
+            --config geo-config.md \
+            --engines chat_gpt perplexity gemini \
+            --out geo-research/visibility
+
+      - name: Commit results
+        if: steps.setup.outputs.run == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add geo-research/visibility
+          if git diff --cached --quiet; then
+            echo "No new results."
+          else
+            git commit -m "Weekly AI visibility check $(date -u +%F)"
+            git push
+          fi
