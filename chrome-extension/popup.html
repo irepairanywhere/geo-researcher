@@ -8,25 +8,34 @@
 <body>
   <header>
     <img src="icons/icon48.png" alt="" width="28" height="28">
-    <div>
+    <div class="grow">
       <h1>GEO Researcher</h1>
       <p id="host" class="muted">Loading…</p>
     </div>
+    <button id="open-settings" class="icon" title="Settings" aria-label="Settings">⚙</button>
   </header>
 
   <nav role="tablist">
-    <button role="tab" data-tab="audit" aria-selected="true">Page audit</button>
+    <button role="tab" data-tab="audit" aria-selected="true">Audit</button>
     <button role="tab" data-tab="bots" aria-selected="false">AI bots</button>
-    <button role="tab" data-tab="sources" aria-selected="false">AI answer sources</button>
+    <button role="tab" data-tab="sources" aria-selected="false">Sources</button>
+    <button role="tab" data-tab="track" aria-selected="false">Track</button>
   </nav>
 
   <section id="tab-audit" role="tabpanel">
     <div id="score-wrap" hidden>
-      <div class="score"><span id="score">0</span><small>/100</small></div>
+      <div class="score-row">
+        <div class="score"><span id="score">0</span><small>/100</small></div>
+        <button id="copy-report" title="Copy a Markdown report of this audit">Copy report</button>
+      </div>
       <p id="score-label" class="muted"></p>
     </div>
     <h2 id="fix-title" hidden>Fix first</h2>
     <ol id="fixes"></ol>
+    <div id="legal-wrap" hidden>
+      <h2>Law firm checks</h2>
+      <ul id="legal" class="checks"></ul>
+    </div>
     <details id="all-wrap" hidden>
       <summary>All checks</summary>
       <ul id="checks" class="checks"></ul>
@@ -41,21 +50,46 @@
   </section>
 
   <section id="tab-sources" role="tabpanel" hidden>
-    <p class="muted">Open an answer in ChatGPT, Perplexity, Google (AI Overview or AI Mode), Gemini, Copilot or Claude, then capture the sites it cited.</p>
+    <p id="sources-intro" class="muted">Open an answer in ChatGPT, Perplexity, Google AI Overviews or AI Mode, Gemini, Copilot or Claude, then capture the sites it cited.</p>
     <button id="capture" class="primary">Capture sources from this answer</button>
+    <p id="you-cited" class="verdict" hidden></p>
     <p id="capture-status" class="muted"></p>
     <ul id="sources" class="sources"></ul>
+    <h2 id="sov-title" hidden>Share of voice, all captures</h2>
+    <ul id="sov" class="sov"></ul>
     <div id="source-actions" hidden>
-      <button id="copy-csv">Copy as CSV</button>
-      <button id="clear-history">Clear saved captures</button>
+      <button id="copy-csv">Copy all as CSV</button>
+      <button id="clear-history">Clear captures</button>
     </div>
     <p id="history" class="muted small"></p>
+  </section>
+
+  <section id="tab-track" role="tabpanel" hidden>
+    <p class="muted">Save the questions your buyers ask AI. Open one in each engine, capture the sources, and watch your share of voice change week to week.</p>
+    <form id="prompt-form">
+      <input id="prompt-input" type="text" placeholder="e.g. best immigration lawyer in Columbus" maxlength="200" aria-label="New prompt">
+      <button type="submit">Add</button>
+    </form>
+    <ul id="prompts" class="prompts"></ul>
+    <p class="muted small">Tip: run each prompt once a week, capture, then check Sources for your share of voice.</p>
+  </section>
+
+  <section id="tab-settings" role="tabpanel" hidden>
+    <h2>Your domains</h2>
+    <p class="muted small">We highlight these when an AI answer cites them. Comma separated.</p>
+    <input id="my-domains" type="text" placeholder="yourfirm.com, yourclient.com" aria-label="Your domains">
+    <h2>Competitors</h2>
+    <input id="competitors" type="text" placeholder="competitor1.com, competitor2.com" aria-label="Competitor domains">
+    <button id="save-settings" class="primary">Save</button>
+    <p id="settings-status" class="muted small"></p>
   </section>
 
   <footer>
     <a href="https://github.com/irepairanywhere/geo-researcher" target="_blank" rel="noopener">Free GEO skills</a>
     ·
-    <a href="https://rocketlaunchmedia.com/?utm_source=geo-extension&utm_medium=extension&utm_campaign=geo-researcher" target="_blank" rel="noopener">Get a full AI visibility audit</a>
+    <a href="https://chromewebstore.google.com/search/GEO%20Researcher" target="_blank" rel="noopener" id="rate">Rate it</a>
+    ·
+    <a href="https://rocketlaunchmedia.com/?utm_source=geo-extension&utm_medium=extension&utm_campaign=geo-researcher" target="_blank" rel="noopener">Full AI visibility audit</a>
   </footer>
   <script src="audit.js"></script>
   <script src="robots.js"></script>

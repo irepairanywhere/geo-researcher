@@ -52,10 +52,30 @@ function geoAuditPage() {
   const date = dateModified || meta('meta[property="article:modified_time"]') || meta('meta[property="og:updated_time"]') || (timeEl ? timeEl.getAttribute('datetime') : '');
   const author = meta('meta[name="author"]') || (types.has('Person') ? 'Person schema' : '') || (document.querySelector('[rel="author"], .author, .byline') ? 'author element on page' : '');
 
+  /* Outbound link hosts and schema sameAs, for directory and profile checks. */
+  const outHosts = new Set();
+  document.querySelectorAll('a[href]').forEach((a) => {
+    try { const u = new URL(a.href); if (/^https?:$/.test(u.protocol) && u.hostname !== location.hostname) outHosts.add(u.hostname.replace(/^www\./, '') + u.pathname.slice(0, 40)); } catch (e) { /* skip */ }
+  });
+  const sameAs = [];
+  document.querySelectorAll('script[type="application/ld+json"]').forEach((s) => {
+    try { const w = (o) => { if (!o || typeof o !== 'object') return; if (Array.isArray(o)) { o.forEach(w); return; } if (o.sameAs) [].concat(o.sameAs).forEach((x) => sameAs.push(String(x))); Object.values(o).forEach(w); }; w(JSON.parse(s.textContent)); } catch (e) { /* ignore */ }
+  });
+  const fullText = bodyText.toLowerCase();
+  const legal = {
+    signal: types.has('LegalService') || types.has('Attorney') || /\b(attorney|lawyer|law firm|law office|esq\.?)\b/.test(fullText.slice(0, 20000)),
+    barAdmission: /\b(admitted to|member of the .{0,40}bar|bar admission|state bar|licensed to practice)\b/.test(fullText),
+    consultation: /\b(free consultation|schedule a consultation|book a consultation|case evaluation)\b/.test(fullText),
+    results: /\b(case results|verdicts?|settlements?|approved|won)\b/.test(fullText),
+  };
+  const faq = types.has('FAQPage') || document.querySelectorAll('details summary').length >= 2 || subheads.some((h) => /faq|frequently asked/i.test(h));
+  const phone = !!document.querySelector('a[href^="tel:"]');
+
   return {
     url: location.href, origin: location.origin, title, description, canonical, robotsMeta,
     h1s, subheads, words, firstP, lists, tables, figures,
     schemaTypes: Array.from(types), date, author,
+    outHosts: Array.from(outHosts).slice(0, 400), sameAs, legal, faq, phone,
   };
 }
 
@@ -104,6 +124,12 @@ function geoCaptureSources() {
       if (!seen.has(href)) seen.set(href, { url: href, domain: u.hostname.replace(/^www\./, ''), text: (a.innerText || a.getAttribute('aria-label') || '').trim().slice(0, 120) });
     } catch (e) { /* skip bad URL */ }
   }));
-  const prompt = (document.querySelector('[data-message-author-role="user"]:last-of-type') || {}).innerText || document.title;
+  const users = document.querySelectorAll('[data-message-author-role="user"]');
+  const q = new URLSearchParams(location.search).get('q');
+  const prompt = (users.length && users[users.length - 1].innerText)
+    || q
+    || (document.querySelector('textarea[name="q"], input[name="q"]') || {}).value
+    || (engine === 'Perplexity' && (document.querySelector('h1') || {}).innerText)
+    || document.title;
   return { engine, page: location.href, prompt: (prompt || '').trim().slice(0, 300), sources: Array.from(seen.values()).slice(0, 80) };
 }

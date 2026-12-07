@@ -29,3 +29,25 @@ button.primary { background:var(--accent); border-color:var(--accent); width:100
 #source-actions { display:flex; gap:6px; }
 footer { padding:8px 14px 12px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); }
 a { color:#b6a6ff; }
+.grow { flex:1; }
+button.icon { background:none; border:0; font-size:16px; color:var(--muted); padding:4px; }
+nav button { font-size:12px; }
+.score-row { display:flex; align-items:center; justify-content:space-between; }
+.sources li.mine, .sov li.mine .lbl { color:var(--pass); }
+.sources li.comp, .sov li.comp .lbl { color:var(--warn); }
+.tag { font-size:10px; text-transform:uppercase; letter-spacing:.05em; margin-left:6px; padding:1px 5px; border-radius:4px; background:var(--panel); border:1px solid var(--line); }
+.sov { list-style:none; padding:0; margin:6px 0 10px; }
+.sov li { position:relative; padding:4px 6px; margin:3px 0; border-radius:4px; background:var(--panel); overflow:hidden; }
+.sov .bar { position:absolute; left:0; top:0; bottom:0; background:rgba(124,92,255,.35); }
+.sov li.mine .bar { background:rgba(62,207,142,.35); }
+.sov .lbl { position:relative; font-size:12px; word-break:break-all; }
+#you-cited { margin-top:8px; }
+form#prompt-form { display:flex; gap:6px; margin:8px 0; }
+input[type="text"] { flex:1; width:100%; font:inherit; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:7px 8px; }
+#tab-settings input { margin-bottom:8px; }
+.prompts { list-style:none; padding:0; margin:0; }
+.prompts li { padding:8px 0; border-bottom:1px solid var(--line); }
+.ptext { font-weight:600; }
+.pbtns { display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; }
+button.mini { font-size:11px; padding:3px 7px; }
+button.del { margin-left:auto; color:var(--fail); }
