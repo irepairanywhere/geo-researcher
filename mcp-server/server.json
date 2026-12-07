@@ -1,0 +1,10 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.rocketlaunchmedia/geo-researcher",
+  "title": "GEO Researcher",
+  "description": "AI search (GEO) audits: AI crawler access, page citation readiness, per-engine playbooks, evidence.",
+  "version": "1.2.0",
+  "websiteUrl": "https://github.com/irepairanywhere/geo-researcher",
+  "repository": { "url": "https://github.com/irepairanywhere/geo-researcher", "source": "github", "subfolder": "mcp-server" },
+  "remotes": [ { "type": "streamable-http", "url": "https://rocketlaunchmedia.com/geo-mcp/" } ]
+}

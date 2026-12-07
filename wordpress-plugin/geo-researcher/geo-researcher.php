@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       GEO Researcher: AI Search Visibility
  * Plugin URI:        https://github.com/irepairanywhere/geo-researcher
- * Description:       See which AI bots visit your site, control which ones may crawl it, check every post for AI search readiness in the editor, and ping IndexNow on publish.
- * Version:           1.0.2
+ * Description:       See which AI bots read your site and how many people ChatGPT, Perplexity, Gemini, Copilot and Claude send you. Control AI crawlers, check every post for AI search readiness, get a weekly email report.
+ * Version:           1.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Rocket Launch Media
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GEOR_VERSION', '1.0.2' );
+define( 'GEOR_VERSION', '1.1.0' );
 define( 'GEOR_OPT', 'geor_settings' );
 
 /**
@@ -54,6 +54,10 @@ function geor_settings() {
 		'log'      => 1,
 		'indexnow' => 0,
 		'key'      => '',
+		'refs'     => 1,
+		'email'    => 0,
+		'email_to' => '',
+		'legal'    => 0,
 	);
 	$s = get_option( GEOR_OPT, array() );
 	return wp_parse_args( is_array( $s ) ? $s : array(), $defaults );
@@ -92,10 +96,22 @@ function geor_activate() {
 	if ( ! wp_next_scheduled( 'geor_prune' ) ) {
 		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'geor_prune' );
 	}
+	if ( ! wp_next_scheduled( 'geor_weekly' ) ) {
+		wp_schedule_event( strtotime( 'next monday 13:00 UTC' ), 'weekly', 'geor_weekly' );
+	}
+	update_option( 'geor_version', GEOR_VERSION, false );
 }
+
+/* Run activation again after an in-place upgrade (new cron events, same table). */
+add_action( 'plugins_loaded', function () {
+	if ( get_option( 'geor_version' ) !== GEOR_VERSION ) {
+		geor_activate();
+	}
+} );
 
 register_deactivation_hook( __FILE__, function () {
 	wp_clear_scheduled_hook( 'geor_prune' );
+	wp_clear_scheduled_hook( 'geor_weekly' );
 } );
 
 /** Keep 120 days of visit counts. */
@@ -132,7 +148,12 @@ function geor_log_visit() {
 		return;
 	}
 	$uri  = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
-	$path = substr( (string) wp_parse_url( $uri, PHP_URL_PATH ), 0, 191 );
+	$path = (string) wp_parse_url( $uri, PHP_URL_PATH );
+	// Mark missing pages so bots that keep requesting dead URLs stand out (fix them with redirects).
+	if ( function_exists( 'is_404' ) && did_action( 'template_redirect' ) && is_404() ) {
+		$path = '[404] ' . $path;
+	}
+	$path = substr( $path, 0, 191 );
 	global $wpdb;
 	$table = geor_table();
 	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table, name escaped in geor_table().
@@ -144,6 +165,200 @@ function geor_log_visit() {
 		)
 	);
 }
+
+/* ---------------------------------------------------------------------
+ * 1b. People sent by AI answers (referrals)
+ * A tiny script reports a visit only when the visitor arrived from an AI
+ * assistant. It works behind full-page caches. No cookies, no IPs, no IDs.
+ * ------------------------------------------------------------------- */
+
+/** AI assistants we count referrals from: label => host pattern. */
+function geor_ref_engines() {
+	return array(
+		'ChatGPT'    => '(^|\.)(chatgpt\.com|chat\.openai\.com)$',
+		'Perplexity' => '(^|\.)perplexity\.ai$',
+		'Gemini'     => '(^|\.)gemini\.google\.com$',
+		'Copilot'    => '(^|\.)copilot\.microsoft\.com$',
+		'Claude'     => '(^|\.)claude\.ai$',
+		'Meta AI'    => '(^|\.)meta\.ai$',
+		'DeepSeek'   => '(^|\.)chat\.deepseek\.com$',
+		'Grok'       => '(^|\.)grok\.com$',
+	);
+}
+
+add_action( 'wp_enqueue_scripts', function () {
+	$s = geor_settings();
+	if ( empty( $s['refs'] ) || is_admin() ) {
+		return;
+	}
+	$map = array();
+	foreach ( geor_ref_engines() as $label => $re ) {
+		$map[] = array( $label, $re );
+	}
+	$js = '(function(){try{var m=' . wp_json_encode( $map ) . ',u=new URL(location.href),q=(u.searchParams.get("utm_source")||"").toLowerCase(),h="";'
+		. 'try{h=document.referrer?new URL(document.referrer).hostname:""}catch(e){}'
+		. 'var e="";for(var i=0;i<m.length;i++){if(new RegExp(m[i][1]).test(h)||new RegExp(m[i][1]).test(q)){e=m[i][0];break}}'
+		. 'if(!e)return;var k="geor_"+e+u.pathname;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");'
+		. 'var d=JSON.stringify({engine:e,path:u.pathname});'
+		. 'if(navigator.sendBeacon){navigator.sendBeacon(' . wp_json_encode( esc_url_raw( rest_url( 'geor/v1/ref' ) ) ) . ',new Blob([d],{type:"text/plain"}))}'
+		. '}catch(e){}})();';
+	wp_register_script( 'geor-ref', false, array(), GEOR_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+	wp_enqueue_script( 'geor-ref' );
+	wp_add_inline_script( 'geor-ref', $js );
+} );
+
+add_action( 'rest_api_init', function () {
+	register_rest_route(
+		'geor/v1',
+		'/ref',
+		array(
+			'methods'             => 'POST',
+			'permission_callback' => '__return_true',
+			'callback'            => function ( WP_REST_Request $req ) {
+				$s = geor_settings();
+				if ( empty( $s['refs'] ) ) {
+					return new WP_REST_Response( null, 204 );
+				}
+				$data   = json_decode( (string) $req->get_body(), true );
+				$engine = is_array( $data ) && isset( $data['engine'] ) ? sanitize_text_field( $data['engine'] ) : '';
+				$path   = is_array( $data ) && isset( $data['path'] ) ? substr( (string) wp_parse_url( esc_url_raw( home_url( (string) $data['path'] ) ), PHP_URL_PATH ), 0, 191 ) : '';
+				if ( ! isset( geor_ref_engines()[ $engine ] ) || '' === $path ) {
+					return new WP_REST_Response( null, 204 );
+				}
+				// Cap at 2,000 referral rows a day so the endpoint cannot be used to flood the table.
+				global $wpdb;
+				$table = geor_table();
+				$today = gmdate( 'Y-m-d' );
+				$count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE day = %s AND bot LIKE %s", $today, 'ref:%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter
+				if ( $count >= 2000 ) {
+					return new WP_REST_Response( null, 204 );
+				}
+				$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table, name escaped in geor_table().
+					$wpdb->prepare(
+						"INSERT INTO {$table} (day, bot, path, hits) VALUES (%s, %s, %s, 1) ON DUPLICATE KEY UPDATE hits = hits + 1", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+						$today,
+						'ref:' . $engine,
+						$path
+					)
+				);
+				return new WP_REST_Response( null, 204 );
+			},
+		)
+	);
+} );
+
+/** Which AI engine a bot token belongs to, for the bots vs people view. */
+function geor_bot_engine( $bot ) {
+	$map = array(
+		'ChatGPT'    => array( 'OAI-SearchBot', 'ChatGPT-User', 'GPTBot' ),
+		'Claude'     => array( 'Claude-SearchBot', 'Claude-User', 'ClaudeBot' ),
+		'Perplexity' => array( 'PerplexityBot', 'Perplexity-User' ),
+		'Gemini'     => array( 'Google-Extended' ),
+		'Copilot'    => array( 'bingbot' ),
+		'Meta AI'    => array( 'meta-externalagent' ),
+	);
+	foreach ( $map as $engine => $bots ) {
+		if ( in_array( $bot, $bots, true ) ) {
+			return $engine;
+		}
+	}
+	return '';
+}
+
+/* ---------------------------------------------------------------------
+ * 1c. Weekly email report and CSV export
+ * ------------------------------------------------------------------- */
+
+/** Totals for a date range: bots by engine, referrals by engine, top pages. */
+function geor_summary( $days ) {
+	global $wpdb;
+	$table = geor_table();
+	$since = gmdate( 'Y-m-d', time() - $days * DAY_IN_SECONDS );
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table, name escaped in geor_table().
+	$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT bot, SUM(hits) h FROM {$table} WHERE day >= %s GROUP BY bot", $since ) );
+	$pages = $wpdb->get_results( $wpdb->prepare( "SELECT path, SUM(CASE WHEN LEFT(bot, 4) = 'ref:' THEN hits ELSE 0 END) people, SUM(CASE WHEN LEFT(bot, 4) <> 'ref:' AND bot NOT IN ('Googlebot','bingbot','Applebot') THEN hits ELSE 0 END) bots FROM {$table} WHERE day >= %s GROUP BY path HAVING people > 0 OR bots > 0 ORDER BY people DESC, bots DESC LIMIT 25", $since ) );
+	// phpcs:enable
+	$out = array(
+		'engines' => array(),
+		'pages'   => $pages,
+		'bots'    => 0,
+		'people'  => 0,
+	);
+	foreach ( $rows as $r ) {
+		if ( 0 === strpos( $r->bot, 'ref:' ) ) {
+			$e = substr( $r->bot, 4 );
+			$out['engines'][ $e ]['people'] = ( isset( $out['engines'][ $e ]['people'] ) ? $out['engines'][ $e ]['people'] : 0 ) + (int) $r->h;
+			$out['people'] += (int) $r->h;
+		} else {
+			$e = geor_bot_engine( $r->bot );
+			if ( '' !== $e ) {
+				$out['engines'][ $e ]['bots'] = ( isset( $out['engines'][ $e ]['bots'] ) ? $out['engines'][ $e ]['bots'] : 0 ) + (int) $r->h;
+			}
+			if ( ! in_array( $r->bot, array( 'Googlebot', 'bingbot', 'Applebot' ), true ) ) {
+				$out['bots'] += (int) $r->h;
+			}
+		}
+	}
+	uasort( $out['engines'], function ( $a, $b ) {
+		return ( isset( $b['people'] ) ? $b['people'] : 0 ) - ( isset( $a['people'] ) ? $a['people'] : 0 );
+	} );
+	return $out;
+}
+
+add_action( 'geor_weekly', function () {
+	$s = geor_settings();
+	if ( empty( $s['email'] ) ) {
+		return;
+	}
+	$to = is_email( $s['email_to'] ) ? $s['email_to'] : get_option( 'admin_email' );
+	$w  = geor_summary( 7 );
+	$p  = geor_summary( 14 );
+	$prev_people = $p['people'] - $w['people'];
+	$lines   = array();
+	/* translators: 1: site name. */
+	$lines[] = sprintf( __( 'AI search report for %s, last 7 days', 'geo-researcher' ), get_bloginfo( 'name' ) );
+	$lines[] = '';
+	/* translators: 1: visits this week, 2: visits the week before. */
+	$lines[] = sprintf( __( 'People sent by AI assistants: %1$d (previous 7 days: %2$d)', 'geo-researcher' ), $w['people'], $prev_people );
+	/* translators: %d: number of visits. */
+	$lines[] = sprintf( __( 'AI bot visits: %d', 'geo-researcher' ), $w['bots'] );
+	$lines[] = '';
+	foreach ( $w['engines'] as $e => $v ) {
+		/* translators: 1: AI engine, 2: people, 3: bot visits. */
+		$lines[] = sprintf( __( '%1$s: %2$d people, %3$d bot visits', 'geo-researcher' ), $e, isset( $v['people'] ) ? $v['people'] : 0, isset( $v['bots'] ) ? $v['bots'] : 0 );
+	}
+	$lines[] = '';
+	$lines[] = __( 'Top pages:', 'geo-researcher' );
+	foreach ( array_slice( $w['pages'], 0, 10 ) as $r ) {
+		/* translators: 1: page path, 2: people, 3: bot visits. */
+		$lines[] = sprintf( __( '%1$s  (%2$d people, %3$d bot visits)', 'geo-researcher' ), home_url( $r->path ), (int) $r->people, (int) $r->bots );
+	}
+	$lines[] = '';
+	$lines[] = admin_url( 'tools.php?page=geo-researcher' );
+	/* translators: %s: site name. */
+	wp_mail( $to, sprintf( __( 'Weekly AI search report: %s', 'geo-researcher' ), get_bloginfo( 'name' ) ), implode( "\n", $lines ) );
+} );
+
+add_action( 'admin_post_geor_csv', function () {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'Not allowed.', 'geo-researcher' ) );
+	}
+	check_admin_referer( 'geor_csv' );
+	global $wpdb;
+	$table = geor_table();
+	$rows  = $wpdb->get_results( "SELECT day, bot, path, hits FROM {$table} ORDER BY day DESC, hits DESC", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter
+	nocache_headers();
+	header( 'Content-Type: text/csv; charset=utf-8' );
+	header( 'Content-Disposition: attachment; filename=ai-visits-' . gmdate( 'Y-m-d' ) . '.csv' );
+	$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+	fputcsv( $out, array( 'day', 'type', 'source', 'path', 'visits' ) );
+	foreach ( (array) $rows as $r ) {
+		$ref = 0 === strpos( $r['bot'], 'ref:' );
+		fputcsv( $out, array( $r['day'], $ref ? 'person' : 'bot', $ref ? substr( $r['bot'], 4 ) : $r['bot'], $r['path'], $r['hits'] ) );
+	}
+	fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+	exit;
+} );
 
 /* ---------------------------------------------------------------------
  * 2. AI crawler controls (virtual robots.txt)
@@ -295,6 +510,19 @@ function geor_check_post( $post ) {
 	$robots_no = '0' === (string) get_option( 'blog_public' );
 	$add( __( 'Search engines allowed', 'geo-researcher' ), $robots_no ? 'fail' : 'pass', $robots_no ? __( 'Site is set to discourage search engines', 'geo-researcher' ) : __( 'yes', 'geo-researcher' ), 10, __( 'Settings > Reading: uncheck "Discourage search engines".', 'geo-researcher' ) );
 
+	// Law firm checks: on when the setting is on.
+	$s = geor_settings();
+	if ( ! empty( $s['legal'] ) ) {
+		$faq = preg_match( '#<details\b|FAQPage|frequently asked|<h[23][^>]*>[^<]*(faq)#i', $html ) || count( $qs ) >= 3;
+		$add( __( 'FAQ for client questions', 'geo-researcher' ), $faq ? 'pass' : 'warn', $faq ? __( 'found', 'geo-researcher' ) : __( 'none', 'geo-researcher' ), 5, __( 'Answer the questions clients ask: cost, timeline, eligibility, what happens next.', 'geo-researcher' ) );
+		$cta = preg_match( '/\b(free consultation|schedule a consultation|book a consultation|case evaluation|call (us|our office)|contact (us|our office))\b/i', $text );
+		$add( __( 'Consultation call to action', 'geo-researcher' ), $cta ? 'pass' : 'warn', $cta ? __( 'found', 'geo-researcher' ) : __( 'none', 'geo-researcher' ), 3, __( 'Close with a clear next step: a consultation link or phone number.', 'geo-researcher' ) );
+		$exp = preg_match( '/\b(attorney|lawyer|esq\.?)\b.{0,80}\b(years|licensed|admitted|bar|board certified|reviewed)\b|\breviewed by\b/i', $text );
+		$add( __( 'Lawyer expertise shown', 'geo-researcher' ), $exp ? 'pass' : 'warn', $exp ? __( 'found', 'geo-researcher' ) : __( 'not found', 'geo-researcher' ), 4, __( 'Name the attorney who wrote or reviewed it, with licensing and years of practice.', 'geo-researcher' ) );
+		$jur = preg_match( '/\b(in|across) (the state of )?[A-Z][a-z]+( [A-Z][a-z]+)?\b|\b(USCIS|county|court|state law|federal law)\b/', $text );
+		$add( __( 'Jurisdiction named', 'geo-researcher' ), $jur ? 'pass' : 'warn', $jur ? __( 'found', 'geo-researcher' ) : __( 'not found', 'geo-researcher' ), 3, __( 'Say which state, court or agency the advice applies to. AI answers favor specific, local facts.', 'geo-researcher' ) );
+	}
+
 	$total = 0;
 	$got   = 0;
 	foreach ( $checks as $c ) {
@@ -350,6 +578,10 @@ add_action( 'admin_post_geor_save', function () {
 	$s['blocked'] = array_values( array_intersect( $posted, array_keys( geor_bots() ) ) );
 	$s['log']     = empty( $_POST['log'] ) ? 0 : 1;
 	$s['indexnow'] = empty( $_POST['indexnow'] ) ? 0 : 1;
+	$s['refs']     = empty( $_POST['refs'] ) ? 0 : 1;
+	$s['email']    = empty( $_POST['email'] ) ? 0 : 1;
+	$s['legal']    = empty( $_POST['legal'] ) ? 0 : 1;
+	$s['email_to'] = isset( $_POST['email_to'] ) ? sanitize_email( wp_unslash( $_POST['email_to'] ) ) : '';
 	if ( empty( $s['key'] ) ) {
 		$s['key'] = wp_generate_password( 32, false, false );
 	}
@@ -367,8 +599,8 @@ function geor_admin_page() {
 	$table = geor_table();
 	$since = gmdate( 'Y-m-d', time() - 30 * DAY_IN_SECONDS );
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table, name escaped in geor_table().
-	$by_bot   = $wpdb->get_results( $wpdb->prepare( "SELECT bot, SUM(hits) h, COUNT(DISTINCT path) p, MAX(day) last FROM {$table} WHERE day >= %s GROUP BY bot ORDER BY h DESC", $since ) );
-	$by_path  = $wpdb->get_results( $wpdb->prepare( "SELECT path, SUM(hits) h, GROUP_CONCAT(DISTINCT bot ORDER BY bot SEPARATOR ', ') bots FROM {$table} WHERE day >= %s AND bot NOT IN ('Googlebot','bingbot','Applebot') GROUP BY path ORDER BY h DESC LIMIT 25", $since ) );
+	$by_bot   = $wpdb->get_results( $wpdb->prepare( "SELECT bot, SUM(hits) h, COUNT(DISTINCT path) p, MAX(day) last FROM {$table} WHERE day >= %s AND LEFT(bot, 4) <> 'ref:' GROUP BY bot ORDER BY h DESC", $since ) );
+	$by_path  = $wpdb->get_results( $wpdb->prepare( "SELECT path, SUM(hits) h, GROUP_CONCAT(DISTINCT bot ORDER BY bot SEPARATOR ', ') bots FROM {$table} WHERE day >= %s AND LEFT(bot, 4) <> 'ref:' AND bot NOT IN ('Googlebot','bingbot','Applebot') GROUP BY path ORDER BY h DESC LIMIT 25", $since ) );
 	// phpcs:enable
 	$physical = file_exists( ABSPATH . 'robots.txt' );
 	?>
@@ -377,6 +609,36 @@ function geor_admin_page() {
 		<?php if ( isset( $_GET['updated'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
 			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Saved.', 'geo-researcher' ); ?></p></div>
 		<?php endif; ?>
+
+		<?php $sum = geor_summary( 30 ); ?>
+		<h2><?php esc_html_e( 'AI engines: bots vs people, last 30 days', 'geo-researcher' ); ?></h2>
+		<p><?php esc_html_e( 'Bot visits show an engine is reading you. People are visitors who clicked through from that AI assistant. Bots without people means you are read but not recommended.', 'geo-researcher' ); ?></p>
+		<?php if ( empty( $sum['engines'] ) ) : ?>
+			<p><?php esc_html_e( 'Nothing logged yet. Referral counting starts now; check back in a few days.', 'geo-researcher' ); ?></p>
+		<?php else : ?>
+			<table class="widefat striped" style="max-width:820px">
+				<thead><tr><th><?php esc_html_e( 'AI engine', 'geo-researcher' ); ?></th><th><?php esc_html_e( 'Bot visits', 'geo-researcher' ); ?></th><th><?php esc_html_e( 'People sent to you', 'geo-researcher' ); ?></th></tr></thead>
+				<tbody>
+				<?php foreach ( $sum['engines'] as $e => $v ) : ?>
+					<tr><td><?php echo esc_html( $e ); ?></td><td><?php echo (int) ( isset( $v['bots'] ) ? $v['bots'] : 0 ); ?></td><td><strong><?php echo (int) ( isset( $v['people'] ) ? $v['people'] : 0 ); ?></strong></td></tr>
+				<?php endforeach; ?>
+				</tbody>
+			</table>
+			<h3><?php esc_html_e( 'Pages that get people from AI', 'geo-researcher' ); ?></h3>
+			<table class="widefat striped" style="max-width:820px">
+				<thead><tr><th><?php esc_html_e( 'Page', 'geo-researcher' ); ?></th><th><?php esc_html_e( 'People from AI', 'geo-researcher' ); ?></th><th><?php esc_html_e( 'AI bot visits', 'geo-researcher' ); ?></th></tr></thead>
+				<tbody>
+				<?php foreach ( array_slice( $sum['pages'], 0, 15 ) as $r ) : ?>
+					<tr><td><a href="<?php echo esc_url( home_url( $r->path ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $r->path ); ?></a></td><td><?php echo (int) $r->people; ?></td><td><?php echo (int) $r->bots; ?></td></tr>
+				<?php endforeach; ?>
+				</tbody>
+			</table>
+		<?php endif; ?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top:10px">
+			<input type="hidden" name="action" value="geor_csv">
+			<?php wp_nonce_field( 'geor_csv' ); ?>
+			<?php submit_button( __( 'Download CSV (all data, 120 days)', 'geo-researcher' ), 'secondary', 'submit', false ); ?>
+		</form>
 
 		<h2><?php esc_html_e( 'AI bot visits, last 30 days', 'geo-researcher' ); ?></h2>
 		<?php if ( ! $s['log'] ) : ?>
@@ -429,6 +691,10 @@ function geor_admin_page() {
 
 			<h2><?php esc_html_e( 'Options', 'geo-researcher' ); ?></h2>
 			<p><label><input type="checkbox" name="log" value="1" <?php checked( $s['log'] ); ?>> <?php esc_html_e( 'Log AI bot visits (counts per day, bot and page; no IP addresses; kept 120 days)', 'geo-researcher' ); ?></label></p>
+			<p><label><input type="checkbox" name="refs" value="1" <?php checked( $s['refs'] ); ?>> <?php esc_html_e( 'Count people sent by AI assistants (ChatGPT, Perplexity, Gemini, Copilot, Claude and others). A tiny script runs only on visits that come from an AI assistant; no cookies, no IP addresses.', 'geo-researcher' ); ?></label></p>
+			<p><label><input type="checkbox" name="email" value="1" <?php checked( $s['email'] ); ?>> <?php esc_html_e( 'Email me a weekly AI search report (Mondays) to', 'geo-researcher' ); ?></label>
+				<input type="email" name="email_to" value="<?php echo esc_attr( $s['email_to'] ); ?>" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>" class="regular-text"></p>
+			<p><label><input type="checkbox" name="legal" value="1" <?php checked( $s['legal'] ); ?>> <?php esc_html_e( 'This is a law firm site: add legal checks to the editor box (FAQ, consultation CTA, lawyer expertise, jurisdiction)', 'geo-researcher' ); ?></label></p>
 			<p><label><input type="checkbox" name="indexnow" value="1" <?php checked( $s['indexnow'] ); ?>> <?php esc_html_e( 'Ping IndexNow when a post is published or updated (Bing, Copilot and engines that share its index). Leave off if your SEO plugin already does this.', 'geo-researcher' ); ?></label></p>
 			<?php submit_button(); ?>
 		</form>
