@@ -132,6 +132,8 @@ Built and maintained by [Rocket Launch Media](https://rocketlaunchmedia.com), a 
 
 | Tool | Where |
 |---|---|
-| **MCP server** (4 read-only tools for ChatGPT, Claude and any MCP client) | `https://rocketlaunchmedia.com/geo-mcp/` · source in [`mcp-server/`](mcp-server/) |
-| **Chrome extension**: one-click AI search audit, AI bot check, capture AI answer sources | [`chrome-extension/`](chrome-extension/) |
-| **WordPress plugin**: AI bot visit log, AI crawler controls, editor readiness check, IndexNow | [`wordpress-plugin/`](wordpress-plugin/) |
+| **MCP server** (4 read-only tools for ChatGPT, Claude and any MCP client; in the [official MCP Registry](https://registry.modelcontextprotocol.io) as `com.rocketlaunchmedia/geo-researcher`) | `https://rocketlaunchmedia.com/geo-mcp/` · source in [`mcp-server/`](mcp-server/) |
+| **Chrome extension**: AI search audit with law firm checks, AI bot check, answer-source capture with share of voice, prompt tracking | [`chrome-extension/`](chrome-extension/) · [download zip](https://rocketlaunchmedia.com/geo-mcp/downloads/geo-researcher-chrome-extension.zip) |
+| **WordPress plugin**: people sent by ChatGPT/Perplexity/Gemini vs AI bot visits, AI crawler controls, editor readiness check, weekly email, IndexNow | [`wordpress-plugin/`](wordpress-plugin/) · [download zip](https://rocketlaunchmedia.com/geo-mcp/downloads/geo-researcher-wordpress-plugin.zip) |
+
+All three, with install steps and a demo video: **[rocketlaunchmedia.com/free-tools/law-firm-resources/geo-researcher](https://rocketlaunchmedia.com/free-tools/law-firm-resources/geo-researcher/)**

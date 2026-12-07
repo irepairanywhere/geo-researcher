@@ -49,7 +49,7 @@ Made by Rocket Launch Media.
 - Promo video (YouTube URL, optional): upload `geo-researcher-chatgpt-plugin-demo.mp4` to YouTube later if wanted
 
 **Official URL:** rocketlaunchmedia.com (only if verified in Search Console under the same Google account; otherwise leave blank)
-**Homepage URL:** https://github.com/irepairanywhere/geo-researcher
+**Homepage URL:** https://rocketlaunchmedia.com/free-tools/law-firm-resources/geo-researcher/
 **Support URL:** https://github.com/irepairanywhere/geo-researcher/issues
 **Mature content:** No
 

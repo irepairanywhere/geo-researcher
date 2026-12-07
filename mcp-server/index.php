@@ -354,6 +354,10 @@ function tool_audit_page(string $url): array {
         $checks[] = compact('id', 'label', 'status', 'detail', 'weight', 'fix');
     };
 
+    if (in_array($res['status'], [401, 403, 406, 429, 503], true)) {
+        $add('status', 'Page loads', 'fail', 'HTTP ' . $res['status'] . ' (refused by a firewall, CDN or bot protection)', 10, 'The site refused this auditor. Bot protection that blocks automated visitors can also block AI crawlers. In your CDN or firewall (for example Cloudflare: Security > Bots, or AI Crawl Control), make sure verified AI search bots such as OAI-SearchBot, ChatGPT-User, Claude-SearchBot and PerplexityBot are allowed. Then audit the page with the GEO Researcher Chrome extension, which reads it in your own browser.');
+        return finish_audit($url, $res['url'], $checks, []);
+    }
     if ($res['status'] >= 400) {
         $add('status', 'Page loads', 'fail', 'HTTP ' . $res['status'], 10, 'Make the page return HTTP 200.');
         return finish_audit($url, $res['url'], $checks, []);
