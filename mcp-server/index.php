@@ -8,7 +8,7 @@
 declare(strict_types=1);
 
 const SERVER_NAME = 'geo-researcher';
-const SERVER_VERSION = '1.2.0';
+const SERVER_VERSION = '1.3.0';
 const SUPPORTED_PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const MAX_BYTES = 2000000;
 const USER_AGENT = 'GEO-Researcher-MCP/1.2 (+https://github.com/irepairanywhere/geo-researcher)';
@@ -132,7 +132,7 @@ function tool_definitions(): array {
         [
             'name' => 'audit_page',
             'title' => 'Audit a page for AI search',
-            'description' => 'Fetches one public web page and checks the signals that evidence shows matter for being cited by AI search (ChatGPT search, Google AI Overviews and AI Mode, Perplexity, Gemini, Claude, Copilot): indexability, title and meta, answer-first opening, headings phrased as questions, lists and tables, visible dates and freshness, structured data, author and organization info, and llms.txt presence (reported as optional, not a ranking factor). Returns a score and a prioritized fix list. Use when someone shares a URL and asks why it is not cited or how to make it AI ready.',
+            'description' => 'Fetches one public web page and checks the signals that evidence shows matter for being cited by AI search (ChatGPT search, Google AI Overviews and AI Mode, Perplexity, Gemini, Claude, Copilot): indexability, title and meta, answer-first opening, headings phrased as questions, lists and tables, visible dates and freshness, structured data, author and organization info, and llms.txt presence (reported as optional, not a ranking factor). Law firm pages get 7 extra checks: legal directory profiles, Google Business Profile, LegalService/Attorney schema, bar admission, FAQ, click-to-call and consultation CTA. Returns a score and a prioritized fix list. Use when someone shares a URL and asks why it is not cited or how to make it AI ready.',
             'inputSchema' => ['type' => 'object', 'properties' => ['url' => ['type' => 'string', 'description' => 'Full page URL to audit']], 'required' => ['url'], 'additionalProperties' => false],
             'annotations' => $ro + ['openWorldHint' => true, 'title' => 'Audit a page for AI search'],
         ],
@@ -407,6 +407,17 @@ function tool_audit_page(string $url): array {
     else { $add('structure', 'Section headings', 'pass', count($subheads) . ' H2/H3 headings', 6); }
     $add('question_headings', 'Headings match buyer questions', count($questions) >= 2 ? 'pass' : 'warn', count($questions) . ' question-style headings', 5, count($questions) >= 2 ? '' : 'Phrase some H2s as the questions buyers ask (AI engines split prompts into sub-questions and look for sections that answer them).');
 
+    // Collect outbound links and full text before nav/footer are stripped (directory badges often sit in the footer).
+    $outLinks = [];
+    $selfHost = strtolower(preg_replace('/^www\./', '', parse_url($res['url'], PHP_URL_HOST) ?? ''));
+    foreach ($xp->query('//a[@href]') as $a) {
+        $href = absolutize(trim($a->getAttribute('href')), $res['url']);
+        $h = strtolower(preg_replace('/^www\./', '', parse_url($href, PHP_URL_HOST) ?? ''));
+        if ($h && $h !== $selfHost) { $outLinks[] = $h . (parse_url($href, PHP_URL_PATH) ?? ''); }
+        if (str_starts_with(strtolower($a->getAttribute('href')), 'tel:')) { $outLinks[] = 'tel:'; }
+    }
+    $fullText = strtolower(($b0 = $first('//body')) ? $txt($b0) : '');
+
     // Main content and answer-first
     foreach ($xp->query('//script[not(@type="application/ld+json")]|//style|//nav|//footer|//header|//noscript|//template') as $junk) { $junk->parentNode?->removeChild($junk); }
     $body = $first('//body');
@@ -432,14 +443,21 @@ function tool_audit_page(string $url): array {
 
     // Structured data
     $types = [];
+    $sameAs = [];
     $dateModified = '';
     foreach ($xp->query('//script[@type="application/ld+json"]') as $s) {
         $j = json_decode(trim($s->textContent), true);
         if (!is_array($j)) { continue; }
-        array_walk_recursive($j, function ($v, $k) use (&$types, &$dateModified) {
-            if ($k === '@type') { foreach ((array)$v as $t) { $types[] = (string)$t; } }
-            if ($k === 'dateModified' && !$dateModified) { $dateModified = (string)$v; }
-        });
+        $walk = function ($o) use (&$walk, &$types, &$dateModified, &$sameAs) {
+            if (!is_array($o)) { return; }
+            foreach ($o as $k => $v) {
+                if ($k === '@type') { foreach ((array)$v as $t) { $types[] = (string)$t; } }
+                elseif ($k === 'dateModified' && !$dateModified && is_string($v)) { $dateModified = $v; }
+                elseif ($k === 'sameAs') { foreach ((array)$v as $u) { if (is_string($u)) { $sameAs[] = strtolower(preg_replace('#^https?://(www\.)?#i', '', $u)); } } }
+                else { $walk($v); }
+            }
+        };
+        $walk($j);
     }
     $types = array_values(array_unique($types));
     $add('schema', 'Structured data', $types ? 'pass' : 'warn', $types ? 'JSON-LD types: ' . implode(', ', array_slice($types, 0, 12)) : 'No JSON-LD found', 4, $types ? '' : 'Add Organization (or LocalBusiness/LegalService) and Article schema that matches what is visible. Schema helps entity understanding; Google says no special AI schema is required.');
@@ -465,6 +483,30 @@ function tool_audit_page(string $url): array {
     if (!$author && $xp->query('//*[@rel="author" or contains(@class,"author")]')->length) { $author = 'author element on page'; }
     $add('author', 'Author or expert shown', $author ? 'pass' : 'warn', $author ?: 'No author found', 3, $author ? '' : 'Show who wrote or reviewed the page and their credentials (important for legal, medical and money topics).');
 
+    // Law firm checks: only when the page is a law firm page.
+    $legal = (bool)array_intersect(array_map('strtolower', $types), ['legalservice', 'attorney'])
+        || preg_match('/\b(attorney|lawyer|law firm|law office|esq\.)\b/', mb_substr($fullText, 0, 20000));
+    if ($legal) {
+        $hay = array_merge($outLinks, $sameAs);
+        $dirs = [];
+        foreach (['avvo.com', 'justia.com', 'superlawyers.com', 'findlaw.com', 'martindale.com', 'lawinfo.com', 'nolo.com', 'lawyers.com', 'expertise.com', 'yelp.com', 'bbb.org'] as $d) {
+            foreach ($hay as $h) { if ($h === $d || str_starts_with($h, $d . '/') || str_contains($h, '.' . $d)) { $dirs[] = $d; break; } }
+        }
+        $gbp = (bool)array_filter($hay, fn($h) => preg_match('#^(google\.[a-z.]+/maps|maps\.google|g\.page|maps\.app\.goo\.gl|business\.google|g\.co/kgs)#', $h));
+        $legalSchema = (bool)array_intersect(array_map('strtolower', $types), ['legalservice', 'attorney']);
+        $bar = (bool)preg_match('/\b(admitted to|member of the .{0,40}bar|bar admission|state bar|licensed to practice)\b/', $fullText);
+        $faq = in_array('FAQPage', $types, true) || $xp->query('//details/summary')->length >= 2 || (bool)array_filter($subheads, fn($h) => preg_match('/faq|frequently asked/i', $h));
+        $tel = in_array('tel:', $outLinks, true);
+        $cta = (bool)preg_match('/\b(free consultation|schedule a consultation|book a consultation|case evaluation)\b/', $fullText);
+        $add('legal_directories', 'Law firm: directory profiles linked', count($dirs) >= 2 ? 'pass' : 'warn', $dirs ? implode(', ', $dirs) : 'None linked', 5, 'Link (and list in schema sameAs) your Avvo, Justia, Super Lawyers, FindLaw and Martindale profiles. Google AI leans on Super Lawyers and Justia, ChatGPT on Avvo and Yelp, Perplexity on FindLaw and Martindale.');
+        $add('legal_gbp', 'Law firm: Google Business Profile linked', $gbp ? 'pass' : 'warn', $gbp ? 'Maps or GBP link found' : 'No Maps or GBP link', 4, 'Link your Google Business Profile. Firms in the Maps top 3 are named far more often in AI answers.');
+        $add('legal_schema', 'Law firm: LegalService or Attorney schema', $legalSchema ? 'pass' : 'warn', $legalSchema ? 'Present' : 'Missing', 4, 'Add LegalService (firm) and Attorney or Person (lawyer) schema with name, address, phone, areaServed and sameAs.');
+        $add('legal_bar', 'Law firm: bar admission shown', $bar ? 'pass' : 'warn', $bar ? 'Found' : 'Not found', 3, 'State where each lawyer is licensed to practice.');
+        $add('legal_faq', 'Law firm: FAQ section', $faq ? 'pass' : 'warn', $faq ? 'Found' : 'Not found', 3, 'Answer the questions clients ask: cost, timeline, eligibility.');
+        $add('legal_phone', 'Law firm: click-to-call phone', $tel ? 'pass' : 'warn', $tel ? 'tel: link found' : 'No tel: link', 2, 'Make the phone number a tel: link.');
+        $add('legal_cta', 'Law firm: consultation call to action', $cta ? 'pass' : 'warn', $cta ? 'Found' : 'Not found', 2, 'Offer a clear consultation call to action near the top.');
+    }
+
     // llms.txt (informational)
     $extras = [];
     try {
@@ -474,7 +516,7 @@ function tool_audit_page(string $url): array {
     } catch (Throwable $e) { $extras['llms_txt'] = null; }
     $add('llms_txt', 'llms.txt (optional)', 'info', $extras['llms_txt'] ? 'Present' : 'Not found', 0, 'Optional. No major AI search engine has confirmed using llms.txt for ranking or citations; Google says it is not needed.');
 
-    return finish_audit($url, $res['url'], $checks, ['title' => $title, 'word_count' => $words, 'schema_types' => $types] + $extras);
+    return finish_audit($url, $res['url'], $checks, ['title' => $title, 'word_count' => $words, 'schema_types' => $types, 'law_firm_page' => $legal] + $extras);
 }
 
 function finish_audit(string $url, string $finalUrl, array $checks, array $facts): array {
