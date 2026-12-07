@@ -3,7 +3,7 @@
  * Plugin Name:       GEO Researcher: AI Search Visibility
  * Plugin URI:        https://github.com/irepairanywhere/geo-researcher
  * Description:       See which AI bots visit your site, control which ones may crawl it, check every post for AI search readiness in the editor, and ping IndexNow on publish.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Rocket Launch Media
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GEOR_VERSION', '1.0.1' );
+define( 'GEOR_VERSION', '1.0.2' );
 define( 'GEOR_OPT', 'geor_settings' );
 
 /**
@@ -65,7 +65,7 @@ function geor_settings() {
 
 function geor_table() {
 	global $wpdb;
-	return $wpdb->prefix . 'geor_bot_hits';
+	return esc_sql( $wpdb->prefix . 'geor_bot_hits' );
 }
 
 register_activation_hook( __FILE__, 'geor_activate' );
@@ -102,7 +102,8 @@ register_deactivation_hook( __FILE__, function () {
 add_action( 'geor_prune', function () {
 	global $wpdb;
 	$table = geor_table();
-	$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE day < %s", gmdate( 'Y-m-d', time() - 120 * DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	// Custom table owned by this plugin; the table name comes from $wpdb->prefix and is escaped in geor_table().
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE day < %s", gmdate( 'Y-m-d', time() - 120 * DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter
 } );
 
 /* ---------------------------------------------------------------------
@@ -134,7 +135,7 @@ function geor_log_visit() {
 	$path = substr( (string) wp_parse_url( $uri, PHP_URL_PATH ), 0, 191 );
 	global $wpdb;
 	$table = geor_table();
-	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table, name escaped in geor_table().
 		$wpdb->prepare(
 			"INSERT INTO {$table} (day, bot, path, hits) VALUES (%s, %s, %s, 1) ON DUPLICATE KEY UPDATE hits = hits + 1", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			gmdate( 'Y-m-d' ),
@@ -245,6 +246,7 @@ function geor_check_post( $post ) {
 		$seo = (string) get_post_meta( $post->ID, $key, true );
 		if ( '' !== $seo && false === strpos( $seo, '%%' ) && false === strpos( $seo, '%' ) ) {
 			$title  = $seo;
+			/* translators: %s: SEO plugin name, for example Yoast. */
 			$source = sprintf( __( '%s SEO title', 'geo-researcher' ), $plugin );
 			break;
 		}
@@ -286,7 +288,9 @@ function geor_check_post( $post ) {
 	$add( __( 'Real numbers', 'geo-researcher' ), $nums >= $want ? 'pass' : 'warn', sprintf( '%1$d figures (aim for %2$d+)', $nums, $want ), 6, __( 'Add prices, timelines, counts and outcomes. Specifics get cited.', 'geo-researcher' ) );
 
 	$days = (int) floor( ( time() - get_post_modified_time( 'U', true, $post ) ) / DAY_IN_SECONDS );
-	$add( __( 'Freshness', 'geo-researcher' ), $days <= 365 ? 'pass' : 'warn', sprintf( __( 'updated %d days ago', 'geo-researcher' ), $days ), 5, __( 'Review and genuinely update the content.', 'geo-researcher' ) );
+	/* translators: %d: number of days since the post was last modified. */
+	$fresh = sprintf( __( 'updated %d days ago', 'geo-researcher' ), $days );
+	$add( __( 'Freshness', 'geo-researcher' ), $days <= 365 ? 'pass' : 'warn', $fresh, 5, __( 'Review and genuinely update the content.', 'geo-researcher' ) );
 
 	$robots_no = '0' === (string) get_option( 'blog_public' );
 	$add( __( 'Search engines allowed', 'geo-researcher' ), $robots_no ? 'fail' : 'pass', $robots_no ? __( 'Site is set to discourage search engines', 'geo-researcher' ) : __( 'yes', 'geo-researcher' ), 10, __( 'Settings > Reading: uncheck "Discourage search engines".', 'geo-researcher' ) );
@@ -362,7 +366,7 @@ function geor_admin_page() {
 	$s     = geor_settings();
 	$table = geor_table();
 	$since = gmdate( 'Y-m-d', time() - 30 * DAY_IN_SECONDS );
-	// phpcs:disable WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table, name escaped in geor_table().
 	$by_bot   = $wpdb->get_results( $wpdb->prepare( "SELECT bot, SUM(hits) h, COUNT(DISTINCT path) p, MAX(day) last FROM {$table} WHERE day >= %s GROUP BY bot ORDER BY h DESC", $since ) );
 	$by_path  = $wpdb->get_results( $wpdb->prepare( "SELECT path, SUM(hits) h, GROUP_CONCAT(DISTINCT bot ORDER BY bot SEPARATOR ', ') bots FROM {$table} WHERE day >= %s AND bot NOT IN ('Googlebot','bingbot','Applebot') GROUP BY path ORDER BY h DESC LIMIT 25", $since ) );
 	// phpcs:enable
