@@ -4,7 +4,7 @@ Tags: ai search, chatgpt, ai overviews, robots.txt, indexnow
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,6 +52,10 @@ WordPress cannot change a physical file. The plugin warns you; edit the file you
 The plugin stores daily visit counts by bot name and page path in your own database. It stores no IP addresses or personal data and makes no outside requests unless you turn on IndexNow, which sends the published URL to api.indexnow.org.
 
 == Changelog ==
+
+= 1.0.1 =
+* Title check uses the Yoast or Rank Math SEO title when set.
+* Number check counts counts and figures, scaled to post length.
 
 = 1.0.0 =
 * First release: AI bot visit log, AI crawler controls, editor readiness check, IndexNow.

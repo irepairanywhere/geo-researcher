@@ -3,7 +3,7 @@
  * Plugin Name:       GEO Researcher: AI Search Visibility
  * Plugin URI:        https://github.com/irepairanywhere/geo-researcher
  * Description:       See which AI bots visit your site, control which ones may crawl it, check every post for AI search readiness in the editor, and ping IndexNow on publish.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Rocket Launch Media
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GEOR_VERSION', '1.0.0' );
+define( 'GEOR_VERSION', '1.0.1' );
 define( 'GEOR_OPT', 'geor_settings' );
 
 /**
@@ -238,9 +238,19 @@ function geor_check_post( $post ) {
 		$checks[] = compact( 'label', 'status', 'detail', 'weight', 'fix' );
 	};
 
-	$title = get_the_title( $post );
-	$tl    = function_exists( 'mb_strlen' ) ? mb_strlen( $title ) : strlen( $title );
-	$add( __( 'Title', 'geo-researcher' ), ( $tl >= 25 && $tl <= 70 ) ? 'pass' : 'warn', sprintf( '%d chars', $tl ), 6, __( 'Aim for 30 to 65 characters in the words buyers search with.', 'geo-researcher' ) );
+	// Prefer the SEO title from Yoast or Rank Math when set; that is what search engines show.
+	$title  = get_the_title( $post );
+	$source = __( 'post title', 'geo-researcher' );
+	foreach ( array( '_yoast_wpseo_title' => 'Yoast', 'rank_math_title' => 'Rank Math' ) as $key => $plugin ) {
+		$seo = (string) get_post_meta( $post->ID, $key, true );
+		if ( '' !== $seo && false === strpos( $seo, '%%' ) && false === strpos( $seo, '%' ) ) {
+			$title  = $seo;
+			$source = sprintf( __( '%s SEO title', 'geo-researcher' ), $plugin );
+			break;
+		}
+	}
+	$tl = function_exists( 'mb_strlen' ) ? mb_strlen( $title ) : strlen( $title );
+	$add( __( 'Title', 'geo-researcher' ), ( $tl >= 25 && $tl <= 70 ) ? 'pass' : 'warn', sprintf( '%1$d chars, %2$s', $tl, $source ), 6, __( 'Aim for 30 to 65 characters in the words buyers search with.', 'geo-researcher' ) );
 
 	$first = '';
 	if ( preg_match_all( '#<p[^>]*>(.*?)</p>#is', $html, $m ) ) {
@@ -269,8 +279,11 @@ function geor_check_post( $post ) {
 	$lists = preg_match_all( '#<(ul|ol|table)\b#i', $html );
 	$add( __( 'Lists or tables', 'geo-researcher' ), $lists ? 'pass' : 'warn', (string) $lists, 5, __( 'Add a list of steps or a comparison table that answers can quote.', 'geo-researcher' ) );
 
-	$nums = preg_match_all( '/\b\d[\d,.]*\s?(%|percent|days|weeks|months|years)|\$\s?\d/iu', $text );
-	$add( __( 'Real numbers', 'geo-researcher' ), $nums >= 3 ? 'pass' : 'warn', (string) $nums, 6, __( 'Add prices, timelines, counts and outcomes. Specifics get cited.', 'geo-researcher' ) );
+	// Count concrete figures: money, percentages, durations and counts. Plain years (1990-2039) do not count.
+	preg_match_all( '/\$\s?\d[\d,.]*|\b\d[\d,.]*\s?(%|percent|x\b|days?|weeks?|months?|years?|hours?|minutes?)|\b\d{1,3}(,\d{3})+\b|\b(?!19\d\d\b|20[0-3]\d\b)\d{2,}\b/iu', $text, $nm );
+	$nums = count( $nm[0] );
+	$want = max( 3, (int) floor( $words / 300 ) );
+	$add( __( 'Real numbers', 'geo-researcher' ), $nums >= $want ? 'pass' : 'warn', sprintf( '%1$d figures (aim for %2$d+)', $nums, $want ), 6, __( 'Add prices, timelines, counts and outcomes. Specifics get cited.', 'geo-researcher' ) );
 
 	$days = (int) floor( ( time() - get_post_modified_time( 'U', true, $post ) ) / DAY_IN_SECONDS );
 	$add( __( 'Freshness', 'geo-researcher' ), $days <= 365 ? 'pass' : 'warn', sprintf( __( 'updated %d days ago', 'geo-researcher' ), $days ), 5, __( 'Review and genuinely update the content.', 'geo-researcher' ) );
