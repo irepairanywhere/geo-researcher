@@ -1,6 +1,6 @@
 # What actually works in AI search (December 2026)
 
-**Last updated: 2026-12-06.** Updated weekly by the `geo-researcher` skill in this repo.
+**Last updated: 2026-12-08.** Updated weekly by the `geo-researcher` skill in this repo.
 
 Every row has a date, a source link, and an honest grade. Where the publisher sells GEO tools or services, it's flagged, because they have a reason to find that GEO matters. Numbers are paraphrased from the sources; click through before you quote them.
 
@@ -118,8 +118,8 @@ Every row has a date, a source link, and an honest grade. Where the publisher se
 
 | Engine | How it seems to pick sources | Latest change |
 |---|---|---|
-| **Google AI Overviews / AI Mode** | Mostly classic ranking. GBP for local. Gemini 3.5 Flash runs AI Mode | Official GEO guide (Dec 2), Search Console AI clicks and CTR (Dec 1), "Favorites" replaces Preferred Sources (Dec 1), navigation card for brand searches in AI Mode (Dec 4) |
-| **ChatGPT** | Pages that rank, titles matching sub-questions, readable URLs. Bing and Yelp for local. Avvo for legal | Business profiles (Nov 12), ads open to SMBs and US legal (Jun to Nov), Reddit citations cut (Aug) |
+| **Google AI Overviews / AI Mode** | Mostly classic ranking. GBP for local. Gemini 3.5 Flash runs AI Mode | Official GEO guide (Dec 2), Search Console AI clicks and CTR (Dec 1), "Favorites" replaces Preferred Sources (Dec 1), navigation card for brand searches in AI Mode (Dec 4), December 2026 spam update rolling out from Dec 8 ([status](https://status.search.google.com/incidents/heo3hA3QQ3rnMjqxFW5z)); December core update preannounced, no start date yet |
+| **ChatGPT** | Pages that rank, titles matching sub-questions, readable URLs. Bing and Yelp for local. Avvo for legal | Business profiles (Nov 12), ads open to SMBs and US legal (Jun to Nov), sponsored agent chats in ads ("Enable agent chats", docs live late Nov, reported Dec 8, [OpenAI help](https://help.openai.com/en/articles/20001651)), Reddit citations cut (Aug) |
 | **Perplexity** | Leans on established directories and third-party lists (Super Lawyers, Avvo, FindLaw, LawInfo, Martindale in legal). `PerplexityBot` for search inclusion; `Perplexity-User` ignores robots.txt for user fetches ([docs](https://docs.perplexity.ai/docs/resources/perplexity-crawlers.md)) | Stopped taking new advertisers (late 2025) |
 | **Gemini** | Grounds on Google Search. Most freshness-sensitive (78% of citations updated within a year). Across all topics Reddit (29.9%), Wikipedia and YouTube lead; for local services, business websites lead | Share of responses with any citation fell from 99% to 76% (Feb to Mar 2026, [Seer](https://www.seerinteractive.com/insights/gemini-citations-decreased-23pp-why-that-matters), Data*) |
 | **Claude** | Appears to use Brave's index. ~8% citation overlap with ChatGPT. Cites directories least | Bot documentation (Nov 4) |
