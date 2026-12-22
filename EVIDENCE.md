@@ -1,6 +1,6 @@
 # What actually works in AI search (December 2026)
 
-**Last updated: 2026-12-15.** Updated weekly by the `geo-researcher` skill in this repo.
+**Last updated: 2026-12-22.** Updated weekly by the `geo-researcher` skill in this repo.
 
 Every row has a date, a source link, and an honest grade. Where the publisher sells GEO tools or services, it's flagged, because they have a reason to find that GEO matters. Numbers are paraphrased from the sources; click through before you quote them.
 
@@ -58,7 +58,7 @@ Every row has a date, a source link, and an honest grade. Where the publisher se
 | Generic "GEO rewrite" tactics (add stats, quotes, fluency) | 👀 | Lifted visibility up to 40% on a benchmark (2024), but in a realistic retrieve-rerank-generate pipeline most tactics proved impractical and often hurt | Data (academic) | 2024 / 2026 | benchmarks | [Princeton GEO](https://arxiv.org/abs/2311.09735) · [SAGEO Arena](https://arxiv.org/abs/2602.12187) |
 | Clear headings, tables, FAQs, evidence-backed claims | ✅ | Microsoft's official guidance for Copilot and Bing AI visibility | Official | 2026-02 / 2026-06 | n/a | [Bing](https://blogs.bing.com/search/June-2026/New-AI-Visibility-Insights-in-Bing-Webmaster-Tools-Intents-Topics-Citation-Share-Compare) |
 | Current year in titles of "best X" pages | 👀 | Claude's query fan-outs often include the current year | Practitioner | undated | not published | [Search Engine Land](https://searchengineland.com/claude-visibility-brave-search-rankings-480053) |
-| Self-promotional "best X" lists ranking yourself #1 | 📉 | Sites with hundreds of these lost 29 to 49% of visibility in Google and AI Overviews | Practitioner | 2026-02-03 | case studies | [Lily Ray](https://lilyraynyc.substack.com/p/is-google-finally-cracking-down-on) |
+| Self-promotional "best X" lists ranking yourself #1 | 📉 | Sites with hundreds of these lost 29 to 49% of visibility in Google and AI Overviews. In AI Overviews for 64 "best software" searches, self-promoting vendor lists fell from 37% of linked pages (June) to 2% (December 2026); vendor product and home pages rose from 12% to 45%. Perplexity still cites them | Practitioner + Data (64 queries, one vertical) | 2026-02-03 / 2026-12-16 | case studies / 64 queries | [Lily Ray](https://lilyraynyc.substack.com/p/is-google-finally-cracking-down-on) · [SEJ](https://www.searchenginejournal.com/google-ai-overviews-linked-product-pages-ahead-of-lists-in-64-searches/601815/) |
 
 ## 3. Off-site: mentions, video, communities
 
@@ -122,12 +122,12 @@ Every row has a date, a source link, and an honest grade. Where the publisher se
 
 | Engine | How it seems to pick sources | Latest change |
 |---|---|---|
-| **Google AI Overviews / AI Mode** | Mostly classic ranking. GBP for local. Gemini 3.5 Flash runs AI Mode | Official GEO guide (Dec 2), Search Console AI clicks and CTR (Dec 1), "Favorites" replaces Preferred Sources (Dec 1), navigation card for brand searches in AI Mode (Dec 4), December 2026 spam update ran Dec 8 to 9 and is complete ([status](https://status.search.google.com/incidents/heo3hA3QQ3rnMjqxFW5z)); AI data in the Search Console API (Dec 9); December core update preannounced, no start reported as of Dec 15 |
+| **Google AI Overviews / AI Mode** | Mostly classic ranking. GBP for local. Gemini 3.5 Flash runs AI Mode | Official GEO guide (Dec 2), Search Console AI clicks and CTR (Dec 1), "Favorites" replaces Preferred Sources (Dec 1), navigation card for brand searches in AI Mode (Dec 4), December 2026 spam update ran Dec 8 to 9 and is complete ([status](https://status.search.google.com/incidents/heo3hA3QQ3rnMjqxFW5z)); AI data in the Search Console API (Dec 9); December 2026 core update ran Dec 2 to 18, announced only on Dec 16 ([SER](https://www.seroundtable.com/google-december-2026-core-update-done-42784.html)); January 2027 core update preannounced, focus on freshness for longer, complex questions ([SER](https://www.seroundtable.com/google-preannounces-january-2027-core-update-42786.html)) |
 | **ChatGPT** | Pages that rank, titles matching sub-questions, readable URLs. Bing and Yelp for local. Avvo for legal | Business profiles (Nov 10; more verification options reported Dec 11), ads open to SMBs and US legal (Jun to Nov), sponsored agent chats in ads ("Enable agent chats", docs live late Nov, reported Dec 8, [OpenAI help](https://help.openai.com/en/articles/20001651)), ad policy v1.8 bars Instagram links (Dec 9), Reddit citations cut (Aug) |
 | **Perplexity** | Leans on established directories and third-party lists (Super Lawyers, Avvo, FindLaw, LawInfo, Martindale in legal). `PerplexityBot` for search inclusion; `Perplexity-User` ignores robots.txt for user fetches ([docs](https://docs.perplexity.ai/docs/resources/perplexity-crawlers.md)) | Stopped taking new advertisers (late 2025) |
 | **Gemini** | Grounds on Google Search. Most freshness-sensitive (78% of citations updated within a year). Across all topics Reddit (29.9%), Wikipedia and YouTube lead; for local services, business websites lead | Free agent that can call US local businesses (Dec 14). Share of responses with any citation fell from 99% to 76% (Feb to Mar 2026, [Seer](https://www.seerinteractive.com/insights/gemini-citations-decreased-23pp-why-that-matters), Data*) |
 | **Claude** | Appears to use Brave's index. ~8% citation overlap with ChatGPT. Cites directories least | Bot documentation (Nov 4) |
-| **Copilot / Bing** | Bing index. Microsoft recommends IndexNow, Bing Places, structured headings and FAQs | AI Performance report with citation share (Jun 16) |
+| **Copilot / Bing** | Bing index. Microsoft recommends IndexNow, Bing Places, structured headings and FAQs | AI Performance report with citation share (Jun 16). Temporary AI grounding preference for sites with NoArchive/NoCache (Dec 15); new AI Training and AI Grounding controls honored from Feb 1, 2027, NoArchive/NoCache phase-out by Mar 1, 2027 ([SER](https://www.seroundtable.com/bing-webmaster-tools-temporary-ai-preferences-42774.html)) |
 | **Grok** | Heavy on Reddit, YouTube, Facebook | n/a |
 
 ---
